@@ -192,7 +192,7 @@ async function bookAct(type,hk){
 }
 // =========== RENDU ===========
 function cardImg(id){
-  const im=el('img',{class:'card',src:'cards/'+id+'.webp',alt:CARD[id].name,'data-cid':id,loading:'lazy'});
+  const im=el('img',{class:'card',src:'cards/'+id+'.webp?v=2',alt:CARD[id].name,'data-cid':id,loading:'lazy'});
   im.addEventListener('click',()=>cardClick(id));
   return im;
 }
@@ -223,7 +223,7 @@ function cardRecap(id){
 function zoomCard(id){
   const c=CARD[id];
   const then = c.act ? (c.act==='any'?t('ui_zActAny'):t('ui_zAct',TN(c.act))) : (c.id<=16?t('ui_zStart'):t('ui_zNoAct'));
-  zoomShow(el('img',{src:'cards/'+id+'.webp'}), el('div',{class:'zt'},
+  zoomShow(el('img',{src:'cards/'+id+'.webp?v=2'}), el('div',{class:'zt'},
     el('h3',{},c.name),
     el('div',{},icon('t_'+c.type,20,'margin-right:5px'),TN(c.type)+' — '+LN(c.lvl)+(c.woa?' — '+t('ui_zWoa',WN(c.woa)):'')),
     el('p',{},el('b',{},t('ui_zHire')+' : '),tm(E.effsTxt(c.H))||'—'),
@@ -394,7 +394,7 @@ function renderDecide(){
     const b=el('button',{class:(o.endTurn?'primary':'')+(THUMB[pd.kind]&&o.cards?' cbtn':''),onclick:()=>act(k)});
     if(pd.kind==='beijing'&&o.city){ b.classList.add('lbtn','cbtn2'); b.title=tm(o.label); b.appendChild(el('img',{src:'city/'+o.city+'.webp',alt:tm(o.label)})); opts.appendChild(b); return; }
     if(pd.kind==='letter'&&o.letter){ b.classList.add('lbtn'); b.title=tm(o.label); b.appendChild(el('img',{src:'let/'+o.letter+'.webp',alt:tm(o.label)})); opts.appendChild(b); return; }
-    if(THUMB[pd.kind]&&o.cards){ const row=el('div',{class:'cthumbs'}); o.cards.forEach(id=>row.appendChild(el('img',{src:'cards/'+id+'.webp',alt:CARD[id].name}))); b.appendChild(row); }
+    if(THUMB[pd.kind]&&o.cards){ const row=el('div',{class:'cthumbs'}); o.cards.forEach(id=>row.appendChild(el('img',{src:'cards/'+id+'.webp?v=2',alt:CARD[id].name}))); b.appendChild(row); }
     { const tys=new Set(); (function w(x){ if(!x||typeof x!=='object') return; if(Array.isArray(x)){ x.forEach(w); return; } const m=/^T_([ANMR])$/.exec(x.m||''); if(m) tys.add(m[1]); (x.a||[]).forEach(w); })(o.label);
       if(o.act&&D.TYPES.includes(o.act)) tys.add(o.act); if(!THUMB[pd.kind]&&o.cards&&o.cards.length===1&&CARD[o.cards[0]]) tys.add(CARD[o.cards[0]].type);
       if(tys.size){ b.classList.add('tyb'); D.TYPES.filter(x=>tys.has(x)).forEach(ty=>b.appendChild(icon('t_'+ty,22,'width:22px;margin-right:6px;cursor:inherit;vertical-align:middle'))); } }
@@ -844,7 +844,7 @@ function renderStats(){
       {h:t('st_cost'),num:1,f:r=>r.cost.length?avg(r.cost):-1,r:r=>barCell(r.cost.length?avg(r.cost):0,5,r.cost.length?avg(r.cost).toFixed(2):'—')},
       {h:t('st_paid5'),num:1,f:r=>r.cost.length?r.cost.filter(c=>c>=5).length/r.cost.length:-1,r:r=>el('span',{},pct(r.cost.filter(c=>c>=5).length,r.cost.length))},
       {h:t('st_hiredWin'),num:1,f:r=>r.h?r.hw/r.h:-1,r:r=>el('span',{},pct(r.hw,r.h))}],lv,'levels')));
-  const thumb=id=>{ const im=el('img',{class:'th',src:'cards/'+id+'.webp'}); im.onclick=()=>zoomCard(id); return im; };
+  const thumb=id=>{ const im=el('img',{class:'th',src:'cards/'+id+'.webp?v=2'}); im.onclick=()=>zoomCard(id); return im; };
   // Victoires selon le type que l'Étudiant permet d'activer (Artiste / Marchand / Noble / Religieux / Joker)
   const actIc=a=>a==='any'?icon('t_any',20):icon('t_'+a,20), actName=a=>a==='any'?t('st_joker'):TN(a);
   const byAct=['A','M','N','R','any'].map(a=>{ const rs=crow.filter(r=>r.c.act===a); const h=rs.reduce((s,r)=>s+r.h,0), hw=rs.reduce((s,r)=>s+r.hw,0), cost=[].concat(...rs.map(r=>r.cost)); return {a,n:rs.length,h,hw,cost,per:h/N}; });
@@ -1000,7 +1000,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2611291200'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2611291300'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;
