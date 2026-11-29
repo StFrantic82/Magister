@@ -78,7 +78,7 @@ C(60,'Jadwiga','N',2,null,'MN',[{ci:5},{b:1}],'R',[{c:2},{t:1}]),
 C(61,'Kandia','N',3,'THE','N',[{ci:1},{t:4},{r:1}],'A',[{c:2},{i:1}]),
 C(62,'Polgara','N',3,'MUS','N',[{c:2},{p:1}],'any',[per('lvl',3,{i:1})]),
 C(63,'Leopold','N',3,null,'N',[{take:4}],null,[{c:1},{i:1},{r:1}]),
-C(64,'Marie','N',3,null,'AN',[{i:4},{t:2},{l:1}],'R',[{c:2},{b:1}]),
+C(64,'Marie','N',3,null,'AN',[{i:4},{t:1},{l:1}],'R',[{c:2},{b:1}]),
 // ---- Religieux
 C(65,'Anselm','R',1,null,'R',[per('stu',null,{t:1})],'A',[{i:1},{t:2}]),
 C(66,'Hildegarde','R',1,null,'R',[{t:1},{b:1}],'M',[{c:1},{t:1}]),
