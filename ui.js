@@ -13,7 +13,9 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 E.setTree({on:true,iters:400});   // Flaminia (Difficile) réfléchit par MCTS dans les parties jouées
 let LANG=store.get('mag_lang'); if(!DICT[LANG]){ const n=(navigator.language||'fr').slice(0,2); LANG=DICT[n]?n:'fr'; }
 // Règle choisie à l'accueil ('classic' = 8 PV, 'six' = règle des 6) ; en partie, c'est la règle de la partie qui compte.
-let homeRule=store.get('mag_rule')==='six'?'six':'classic';
+// Choix de la règle sur l'accueil et dans le salon. false = Règle des 6 imposée, option 8 PV masquée (passer à true pour la remettre).
+const RULE_CHOICE=false;
+let homeRule=RULE_CHOICE?(store.get('mag_rule')==='six'?'six':'classic'):'six';
 function curRules(){ try{ const g=document.getElementById('game'); if(S&&g&&!g.classList.contains('hidden')) return E.rulesOf(S); }catch(e){} return E.RULESETS[homeRule]; }
 const SIXTXT=[['8 PV','6 PV'],['8 VP','6 VP'],['8 points de victoire','6 points de victoire'],['8 victory points','6 victory points'],['8 punti vittoria','6 punti vittoria'],['8 puntos de victoria','6 puntos de victoria'],
  ['8 [infl]','6 [infl]'],['Coût : 8 influence','Coût : 6 influence'],['Cost: 8 influence','Cost: 6 influence'],['Costo: 8 influenza','Costo: 6 influenza'],['Coste: 8 de influencia','Coste: 6 de influencia'],
@@ -43,6 +45,7 @@ function applyStatic(){
 function setLang(l){ LANG=l; store.set('mag_lang',l); 
 applyStatic(); renderSeats(); countryBoxes('#cboxL',true); if(table&&table.status==='lobby') renderTable(); if(S) render(); if(view==='tuto') renderTuto(); if(view==='stats'&&STATS) renderStats(); if(view==='sim') renderSim(); }
 document.querySelectorAll('.langbar button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+if(!RULE_CHOICE && document.getElementById('ruleBox')) document.getElementById('ruleBox').style.display='none';
 document.querySelectorAll('#ruleSeg button').forEach(b=>b.onclick=()=>{ homeRule=b.dataset.r; store.set('mag_rule',homeRule); setLang(LANG); });
 $('#langSel').onchange=e=>setLang(e.target.value);
 
@@ -479,12 +482,14 @@ function renderTable(){
     host&&k>0?el('button',{class:'small',onclick:async()=>{ await db.doc('tables/'+table.code).update({seats:table.seats.filter((_,j)=>j!==k)}); }},t('ui_remove')):null));
     if(palOpen===100+k && table.status==='lobby') b.appendChild(colorRow(col,table.seats.filter((o,j)=>j!==k).map((o,j)=>o.color||SEATCOL[j]),async c=>{ palOpen=-1; const ns=table.seats.map((o,j)=>j===k?Object.assign({},o,{color:c}):o); await db.doc('tables/'+table.code).update({seats:ns}); })); });
   if(table.status==='lobby'){
+    if(RULE_CHOICE){
     // Règle de la table : choisie par l'hôte, affichée à tous les joueurs du salon.
     const tr=table.rules==='six'?'six':'classic';
     b.appendChild(el('div',{style:'margin-top:8px'},el('div',{class:'flab'},t('ui_rule')),
       host?el('div',{class:'seg segw',id:'ruleSegO'},['classic','six'].map(r=>el('button',{'data-r':r,class:r===tr?'on':null,onclick:async()=>{ if(r===tr) return; await db.doc('tables/'+table.code).update({rules:r}); }},t(r==='six'?'ui_rule6':'ui_rule8'))))
           :el('div',{class:'fell',id:'ruleTxtO',style:'font-size:17px;color:var(--wine2)'},t(tr==='six'?'ui_rule6':'ui_rule8')),
       el('div',{class:'muted'},t(tr==='six'?'ui_rule6Sub':'ui_rule8Sub'))));
+    }
     if(host){
       b.appendChild(el('div',{class:'row-f',style:'margin-top:6px'},
         el('button',{disabled:table.seats.length>=4?'':null,onclick:async()=>{ const n=aiName(defLvl(),table.seats,null), nc=aiColor(defLvl(),table.seats,null); await db.doc('tables/'+table.code).update({seats:[...table.seats,{name:n,uid:null,ai:true,lvl:defLvl(),color:nc}]}); }},t('ui_addAI')),
@@ -497,7 +502,7 @@ function renderTable(){
 async function startOnline(){
   const cs=pickedCountries('#cboxO');
   if(cs.length && cs.length!==3){ $('#onlineMsg').textContent=t('ui_pick3'); return; }
-  const st=E.newGame({players:table.seats.map((s,k)=>({name:s.name,ai:s.ai,lvl:s.ai?(s.lvl||3):undefined,uid:s.uid,color:s.color||SEATCOL[k]})),countries:cs.length?cs:null,rules:table.rules==='six'?'six':'classic',seed:(Math.random()*2**32)>>>0});
+  const st=E.newGame({players:table.seats.map((s,k)=>({name:s.name,ai:s.ai,lvl:s.ai?(s.lvl||3):undefined,uid:s.uid,color:s.color||SEATCOL[k]})),countries:cs.length?cs:null,rules:RULE_CHOICE?(table.rules==='six'?'six':'classic'):'six',seed:(Math.random()*2**32)>>>0});
   st.ver=1;
   await db.doc('tables/'+table.code).update({status:'play',state:JSON.stringify(st),rev:1});
 }
@@ -995,7 +1000,7 @@ function renderStats(){
 let simCfg={rule:homeRule,games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2611280900'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2611290940'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;
