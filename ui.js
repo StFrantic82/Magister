@@ -962,7 +962,7 @@ function renderStats(){
   // Livres + Recteurs
   const bs={}; D.books.forEach(b=>bs[b.id]={id:b.id,n:0,w:0});
   games.forEach(g=>g.players.forEach(p=>p.books.forEach(b=>{ bs[b].n++; if(p.win) bs[b].w++; })));
-  const rs={}; D.rectors.forEach(r=>rs[r.id]={id:r.id,app:0,n:0,w:0});
+  const rs={}; D.rectors.filter(r=>!(E.RULESETS.six.noRect||[]).includes(r.id)).forEach(r=>rs[r.id]={id:r.id,app:0,n:0,w:0});
   games.forEach(g=>{ Object.values(g.rects||{}).forEach(id=>{ if(rs[id]) rs[id].app++; }); g.players.forEach(p=>{ if(p.rect&&rs[p.rect]){ rs[p.rect].n++; if(p.win) rs[p.rect].w++; } }); });
   box.appendChild(el('div',{class:'two'},
     el('div',{class:'pcard'},el('h3',{},t('st_books')),sortable([
@@ -1000,7 +1000,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2611291300'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2611291400'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;

@@ -29,6 +29,7 @@ def ico(name, cls='ico'):
 def img(path, cls='', style=''):
     return f'<img class="{cls}" src="{M}{path}" style="{style}">'
 
+NO_RECT = ['5a', '5b']  # Rector tiles removed from the game for now (keep in step with engine.js)
 TYPES = ''.join(ico('t_' + k) for k in 'ANRM')
 L = {
  'en': dict(rb='Rulebook', vp='1 VP', ex='Example', opp='Marco', rulesof='Rules of the game',
@@ -74,7 +75,7 @@ items = [
     comp(img('book/5.webp'), num(t(11))),
     comp(img('obj/A1.webp'), num(t(12))),
     comp(img('city/pisa.webp') + img('tok/country_ita.webp', style='max-height:13mm'), num(t(13))),
-    comp(img('rect/1a.webp'), num(t(14))),
+    comp(img('rect/1a.webp'), num(re.sub(r'^10', str(10-len(NO_RECT)), t(14).strip()))),
     comp(img('let/c2.webp', style='max-height:13mm'), num(t(15))),
     comp(img('tok/vp2.webp', style='max-height:12mm') + img('tok/vp1.webp', style='max-height:12mm'),
          num(t(16).rstrip(' (')) + '<br>(' + esc(t(17).strip().rstrip('+').strip()) + ', ' + esc(t(18).strip().rstrip(')')) + ')'),
@@ -157,7 +158,7 @@ h2(t(155))
 cells = ''.join(f'<div class="ob">{img(f"obj/{k}.webp")}<span>{esc(I18N["O_"+k])}</span></div>' for k in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'D1', 'D2'])
 add(f'<div class="objgrid">{cells}</div>')
 h2(t(161))
-cells = ''.join(f'<div class="rc">{img(f"rect/{k}.webp")}<span><b>{L["vp"]}</b> · {esc(I18N["R_"+k])}</span></div>' for k in ['1a', '1b', '2a', '2b', '3a', '3b', '4a', '4b', '5a', '5b'])
+cells = ''.join(f'<div class="rc">{img(f"rect/{k}.webp")}<span><b>{L["vp"]}</b> · {esc(I18N["R_"+k])}</span></div>' for k in ['1a', '1b', '2a', '2b', '3a', '3b', '4a', '4b', '5a', '5b'] if k not in NO_RECT)
 add(f'<div class="rgrid">{cells}</div>')
 
 def city(slug, name, eff, extra=''):
