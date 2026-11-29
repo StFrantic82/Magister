@@ -32,7 +32,7 @@ function tm(x){
 }
 const t=(k,...a)=>tm({m:k,a});
 const TN=ty=>t('T_'+ty), LN=l=>t('L_'+l), WN=w=>t('W_'+w);
-function applyStatic(){
+function applyStatic(){ const rp=document.getElementById('rulesPdf'); if(rp) rp.href='rules/Magister_Rules_'+({fr:'FR',en:'EN',it:'IT',es:'ES'}[LANG]||'EN')+'.pdf';
   document.documentElement.lang=LANG;
   document.querySelectorAll('[data-i18n]').forEach(n=>n.textContent=t(n.dataset.i18n));
   document.querySelectorAll('[data-i18n-html]').forEach(n=>n.innerHTML=t(n.dataset.i18nHtml));
@@ -997,10 +997,10 @@ function renderStats(){
 }
 
 // =========== SIMULATIONS ===========
-let simCfg={rule:homeRule,games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
+let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2611290940'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2611291100'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;
@@ -1046,7 +1046,7 @@ function renderSim(light){
       el('label',{},t('si_games'),el('select',{onchange:e=>{simCfg.games=+e.target.value;}},[50,100,500,1000].map(v=>el('option',{value:v,selected:simCfg.games===v?'':null},String(v))))),
       el('label',{},t('si_players'),seg('players',[[2,'2'],[3,'3'],[4,'4']])),
       el('label',{},t('si_speed'),seg('depth',[[2,t('si_normal')],[1,t('si_fast')],[3,t('si_mcts')]])),
-      el('label',{},t('ui_rule'),seg('rule',[['classic',t('ui_rule8')],['six',t('ui_rule6')]])),
+      RULE_CHOICE?el('label',{},t('ui_rule'),seg('rule',[['classic',t('ui_rule8')],['six',t('ui_rule6')]])):null,
       el('button',{class:'primary',disabled:busy?'':null,onclick:()=>{ simCfg.countries=pickedCountries('#cboxS'); runJob('batch'); }},t('si_run')),
       busy&&job.kind==='batch'?el('button',{onclick:stopJob},t('si_stop')):null),
     el('div',{class:'flab row-f',style:'justify-content:space-between'},el('span',{},t('si_countries')),el('button',{class:'dice',onclick:()=>randomCountries('#cboxS')},el('span',{class:'die'},'⚄'),el('span',{},t('si_random')))),

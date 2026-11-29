@@ -155,3 +155,10 @@ it:{
 }};
 for(const l in add) Object.assign(I[l],add[l]);
 })();
+
+// Règle du jeu en PDF (lien de l'accueil)
+(function(){
+const I=window.MAG_I18N;
+const add={fr:{ui_rulesPdf:'Règle du jeu (PDF)'},en:{ui_rulesPdf:'Rulebook (PDF)'},it:{ui_rulesPdf:'Regolamento (PDF)'},es:{ui_rulesPdf:'Reglamento (PDF)'}};
+for(const l in add) Object.assign(I[l],add[l]);
+})();
