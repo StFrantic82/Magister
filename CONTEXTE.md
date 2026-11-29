@@ -11,7 +11,7 @@
 ## Où vit le code
 
 - **Dépôt GitHub** : `StFrantic82/Magister`, publié par GitHub Pages. C'est la référence.
-- **Copie sur claude.ai** : artefact « Magister », slug `183b8b57-9653-401d-a9d5-149640000363`. On le republie avec `publish_files` en donnant la dernière version comme `base_version`.
+- **Copie sur claude.ai** : artefact « Magister », slug `0fec79db-37e1-4afd-800f-cc6a66acd4a6` (https://claude.ai/artifact/2y3jhTXTNzQRLy2uHBgayT), créé le 29/11/2026 pour remplacer l’ancien (slug 183b8b57-…, à supprimer). On le republie avec `publish_files` en donnant la dernière version comme `base_version`. Une session sans accès réseau ne peut modifier que les artefacts qu’elle a créés : dans ce cas, republier depuis une conversation ouverte sur la page de l’artefact.
 - **Commits** : signés `StFrantic82` / `StFrantic82@users.noreply.github.com`.
 - **Cache** : chaque modification augmente le paramètre `?v=NOMBRE` des scripts dans `index.html` et `ui.js` (sim-worker inclus). Sans ça, le navigateur garde l'ancienne version. L'utilisateur fait ensuite Cmd+Shift+R.
 
