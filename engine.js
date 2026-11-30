@@ -134,7 +134,7 @@ function objOk(s,p,tile){
 }
 function needs(s,p){
   const pl=P(s,p); const red=hasRect(pl,'4a')?2:0; let c=0,i=3; // ~3 d'influence pour recruter au tour suivant
-  if(pl.students.length) { c=Math.max(c,3-red); i=Math.max(i,1+1); }
+  if(pl.students.length) { c=Math.max(c,PCOST-red); i=Math.max(i,1+1); }
   if(pl.profs.length) { c=Math.max(c,ECOST-red); i=Math.max(i,2); }
   if(!pl.rector && pl.profs.some(co=>s.rectSlots[CARD[co.id].type])) { i=Math.max(i,VAR.rcost+1); c=Math.max(c,1); }
   pl.hand.forEach(b=>{ const k=BOOK[b].cond.k; if(k==='coins') c=Math.max(c,10); if(k==='infl') i=Math.max(i,10); });
@@ -450,14 +450,14 @@ function promoWithBooks(s,p){
 }
 function promoOptions(s,p){
   const pl=P(s,p), out=[]; const red=hasRect(pl,'4a')?2:0;
-  pl.students.forEach((co,k)=>{ const c=Math.max(0,3-red), i=k+1; if(canPay(pl,c,i)) out.push({label:M('o_promoSP',cn(co.id),c,i),to:'S',idx:k,cards:[co.id]}); });
+  pl.students.forEach((co,k)=>{ const c=Math.max(0,PCOST-red), i=k+1; if(canPay(pl,c,i)) out.push({label:M('o_promoSP',cn(co.id),c,i),to:'S',idx:k,cards:[co.id]}); });
   pl.profs.forEach((co,k)=>{ const c=Math.max(0,ECOST-red), i=k+1; if(canPay(pl,c,i)) out.push({label:M('o_promoPE',cn(co.id),c,i),to:'E',idx:k,cards:[co.id]}); });
   if(!pl.rector) pl.profs.forEach((co,k)=>{ const ty=CARD[co.id].type; if(!s.rectSlots[ty]) return; const c=Math.max(0,k+1-red); if(canPay(pl,c,VAR.rcost)) out.push({label:M('o_promoPR',cn(co.id),VAR.rcost,c,M('R_'+s.rectSlots[ty])),to:'R',idx:k,cards:[co.id]}); });
   return out;
 }
 function doPromo(s,p,to,idx,free){
   const pl=P(s,p); pl.first=pl.first||{}; const rd=Math.ceil(s.turnNo/s.players.length); if(pl.first[to]===undefined) pl.first[to]=rd; pl.promos=pl.promos||{S:0,E:0,R:0}; pl.promos[to]++; const red=hasRect(pl,'4a')?2:0;
-  if(to==='S'){ const co=pl.students[idx]; if(!co) return; if(!free) pay(pl,Math.max(0,3-red),idx+1); pl.students.splice(idx,1); pl.profs.push(co); log(s,M(free?'log_promoSPfree':'log_promoSP',pl.name,cn(co.id))); return; }
+  if(to==='S'){ const co=pl.students[idx]; if(!co) return; if(!free) pay(pl,Math.max(0,PCOST-red),idx+1); pl.students.splice(idx,1); pl.profs.push(co); log(s,M(free?'log_promoSPfree':'log_promoSP',pl.name,cn(co.id))); return; }
   if(to==='E'){ const co=pl.profs[idx]; if(!co) return; if(!free) pay(pl,Math.max(0,ECOST-red),idx+1); pl.profs.splice(idx,1); pl.emer.push(co); log(s,M(free?'log_promoPEfree':'log_promoPE',pl.name,cn(co.id))); return; }
   if(to==='R'){ const co=pl.profs[idx]; const ty=CARD[co.id].type; const tile=s.rectSlots[ty]; if(!tile) return;
     if(!free) pay(pl,Math.max(0,idx+1-red),VAR.rcost); pl.profs.splice(idx,1); pl.rector={card:co,tile,type:ty}; s.rectSlots[ty]=null;
@@ -600,6 +600,7 @@ function evalState(s,p){
 }
 // ---------- évaluation apprise : mêmes ingrédients, poids ajustés sur des parties (régression) ----------
 let LIN=null;
+let PCOST=3;   // coût en pièces de la promotion Étudiant → Professeur (variante testable)
 let ECOST=6;   // coût en pièces de la promotion Professeur → Émérite (variante testable)
 function setECost(x){ ECOST=x||6; }
 // variantes de règles testables en simulation (valeurs officielles par défaut)
@@ -609,7 +610,7 @@ const VAR={goal:8,tok:[3,2],maxObj:0,rcost:8,noRect:[]};   // règles de la part
 let TESTVAR=null;
 function syncRules(s){ Object.assign(VAR,{goal:8,tok:[3,2],maxObj:0,rcost:8,noRect:[],tokBy:null,tokOff:0,tokMax:0},s&&s.rules||{}); }
 function rulesOf(s){ return Object.assign({},RULESETS.classic,s&&s.rules||{}); }
-function setVariant(o){ TESTVAR=o&&Object.keys(o).length?Object.assign({},o):null; if(o&&o.ecost) ECOST=o.ecost; }
+function setVariant(o){ TESTVAR=o&&Object.keys(o).length?Object.assign({},o):null; if(o&&o.ecost) ECOST=o.ecost; PCOST=(o&&o.pcost)||3; }
 function setLin(o){ LIN=o||null; }
 function evalFeat(s,p){
   const pl=P(s,p), n=s.players.length, f={};
@@ -638,7 +639,7 @@ function evalFeat(s,p){
   const rcan=!pl.rector && pl.profs.some(c=>s.rectSlots[CARD[c.id].type]);
   f.rprog=rcan?Math.min(pl.infl,VAR.rcost):0; f.eprog=pl.profs.length?Math.min(pl.coins,ECOST):0;
   f.rready=rcan&&pl.infl>=VAR.rcost?1:0; f.eready=pl.profs.length&&pl.coins>=ECOST-(hasRect(pl,'4a')?2:0)?1:0;
-  f.sready=pl.students.length&&pl.coins>=3-(hasRect(pl,'4a')?2:0)?1:0;
+  f.sready=pl.students.length&&pl.coins>=PCOST-(hasRect(pl,'4a')?2:0)?1:0;
   let opp=0; s.players.forEach((q,k)=>{ if(k!==p) opp=Math.max(opp,vp(s,k)); }); f.opp=opp;
   f.early=left*0.1; f.one=1;
   return f;
