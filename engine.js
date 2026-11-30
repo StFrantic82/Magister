@@ -558,8 +558,8 @@ function finish(s){
 }
 
 // ---------- IA ----------
-const DEFAULT_W={"dear":3,"vp":7.425,"vp2":0.055,"near":-0.35,"coinN":-1.362,"coinO":-0.222,"inflN":0.403,"inflO":0.119,"lvl":0.151,"stu":-3.917,"stu2":0.198,"prof":-0.81,"prof2":0.011,"abil":-0.083,"trig":0.006,"emer":3.072,"trav":0.225,"journey":-2.019,"ncity":-1.2,"bookOk":7.601,"book":0.34,"emObj":-2.616,"objp":6.534,"woa":-0.41,"rector":-0.669,"rpow":0.677,"r3b":-0.767,"rprog":0.078,"eprog":1.994,"rready":-1.066,"eready":0.021,"sready":-1.042,"opp":-1.821,"vp_":0.396,"vp2_":-0.334,"near_":1.872,"coinN_":3.656,"coinO_":1.133,"inflN_":0.061,"inflO_":0.082,"lvl_":1.165,"stu_":-1.353,"stu2_":0.044,"prof_":2.079,"prof2_":-0.435,"abil_":1.874,"trig_":0.532,"emer_":-12.033,"trav_":0.495,"journey_":-2.51,"ncity_":3.177,"bookOk_":-6.726,"book_":2.022,"emObj_":20.987,"objp_":-6.7,"woa_":2.996,"rector_":-5.227,"rpow_":0.15,"r3b_":3.284,"rprog_":0.435,"eprog_":-3.217,"rready_":-0.538,"eready_":-1.489,"sready_":1.303};
-const W_VERSION=4;
+const DEFAULT_W={"vp":9.623,"vp2":-0.228,"near":-1.567,"coinN":-0.328,"coinO":0.179,"inflN":0.13,"inflO":-0.027,"lvl":-0.051,"stu":-0.276,"stu2":-0.025,"prof":-0.557,"prof2":0.134,"abil":-0.283,"trig":0.098,"emer":0.799,"trav":0.192,"journey":-0.285,"ncity":1.69,"bookOk":4.35,"book":0.529,"emObj":0.193,"objp":2.147,"woa":0.182,"rector":0.972,"rpow":-0.13,"r3b":0.106,"rprog":0.239,"eprog":0.643,"rready":0.56,"eready":0.144,"sready":-1.127,"opp":-1.092,"early":-40.651,"one":-56.041,"vp_":-2.695,"vp2_":0.512,"near_":3.455,"coinN_":1.691,"coinO_":0.018,"inflN_":0.189,"inflO_":0.924,"lvl_":0.812,"stu_":-4.657,"stu2_":0.318,"prof_":1.45,"prof2_":-0.464,"abil_":2.461,"trig_":0.065,"emer_":-5.538,"trav_":0.445,"journey_":-2.96,"ncity_":0.523,"bookOk_":3.927,"book_":1.85,"emObj_":10.156,"objp_":0.708,"woa_":1.672,"rector_":-9.521,"rpow_":1.405,"r3b_":0.65,"rprog_":0.396,"eprog_":-1.454,"rready_":-1.333,"eready_":-0.154,"sready_":1.844,"dear":3};
+const W_VERSION=5;
 let GLOBAL_W=Object.assign({},DEFAULT_W);
 let AI_DEPTH=2;
 function setAIDepth(d){ AI_DEPTH=d; }

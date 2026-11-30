@@ -48,7 +48,7 @@ Dans le code, `RULESETS` et `rulesOf(s)` sont dans `engine.js`, et `curRules()` 
 ## IA
 
 - **Niveaux** : Flaminia (Difficile), Virginio (Moyen), Marco (Facile), avec les couleurs or, argent et bronze.
-- **Évaluation** : régression linéaire apprise sur environ 2 000 parties (`evalFeat`, poids dans `DEFAULT_W`).
+- **Évaluation** : régression linéaire (`evalFeat`, poids dans `DEFAULT_W`, `W_VERSION=5`) qui prédit le nombre de tours restants avant le seuil de victoire : l'IA cherche toujours à finir le plus vite possible (rush). Poids réappris le 30/11/2026 sur 2 000 parties de la règle des 6 (`gen.js` avec `VARIANT` 6 PV, `INTER=1 fit.py :5`, copie dans `tools/weights_rule6_2026-11-30.json`). Contre les anciens poids : 54 % à 2 joueurs (600 parties), 38,5 % à 3 (200), 25,8 % à 4 (120), et parties IA contre IA plus courtes de 0,3 manche à 2 joueurs (10,5 contre 10,8). Écarts entre niveaux inchangés : Difficile bat Moyen 77,5 %, Facile 92 %.
 - **Difficile** joue en MCTS dans les parties jouées (400 itérations, recherche limitée à son propre tour). Moyen et Facile utilisent l'heuristique avec du bruit.
 - **Information cachée** (`hiddenClone`) : l'IA ne voit pas les Livres adverses. Les niveaux 2 et 3 sont respectés, et les cartes de Lisboa restent connues de leur seul poseur.
 - **Durées en partie IA contre IA** (règle classique, 2 joueurs) : environ 10,8 manches en Difficile, 12,4 en Moyen, 13,7 en Facile.
