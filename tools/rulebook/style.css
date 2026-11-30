@@ -122,3 +122,11 @@ ul.two li .ico{height:1.6em}
 .spgrid{display:grid;grid-template-columns:1fr 1fr;gap:2.2mm 5mm}
 .spc{display:flex;align-items:center;gap:2.5mm;font-size:8.8pt;line-height:1.25}
 .spc img{width:9mm;max-height:22mm;object-fit:contain;flex:none;filter:drop-shadow(0 .4mm .7mm rgba(0,0,0,.3))}
+
+.note.tip{background:rgba(31,111,139,.08);border-left-color:#1f6f8b}
+ul.s7{margin:.6mm 0 0 4mm;padding:0}
+ul.s7 li{margin:0}
+ol.steps ul.s7 li{counter-increment:none;padding-left:0;list-style:disc;min-height:0;margin:0}
+ol.steps ul.s7 li::before{content:none;display:none}
+.comp{grid-template-columns:repeat(7,1fr)}
+.comp .pics img:not(:only-child){max-width:46%;height:auto;object-fit:contain}

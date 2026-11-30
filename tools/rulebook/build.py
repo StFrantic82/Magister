@@ -2,7 +2,7 @@
 """Build the designed Magister rulebook HTML for one language: python3 build.py fr|en|it|es"""
 import json, re, sys, subprocess
 sys.path.insert(0, '/home/claude/rules')
-import tr, fr_tr
+import tr, fr_tr, upd
 
 LANG = sys.argv[1]
 EN = json.load(open('/home/claude/rules/runs_en.json'))
@@ -11,11 +11,13 @@ global.window={};require('/home/claude/magister/i18n.js');require('/home/claude/
 process.stdout.write(JSON.stringify(window.MAG_I18N))"""]))[LANG]
 M = '../magister/'
 
-def t(i):
+def t0(i):
     if LANG == 'en': return EN[i]
     if LANG == 'fr': return fr_tr.F[i]
     v = tr.T[i]
     return v[0] if LANG == 'it' else v[1]
+def t(i): return upd.apply(i, LANG, t0(i))
+def nw(k): return upd.new(k, LANG)
 
 def tt(*idx):
     return ''.join(t(i) for i in idx).replace('\t', ' ').strip()
@@ -74,12 +76,14 @@ items = [
     comp(img('cards/40.webp'), num(t(10))),
     comp(img('book/5.webp'), num(t(11))),
     comp(img('obj/A1.webp'), num(t(12))),
-    comp(img('city/pisa.webp') + img('tok/country_ita.webp', style='max-height:13mm'), num(t(13))),
+    comp(img('city/pisa.webp') + img('city/ita_4_back.webp'), num(t(13))),
+    comp(img('tok/country_ita.webp', style='max-height:13mm') + img('tok/country_spa.webp', style='max-height:13mm'), num(nw('jt'))),
     comp(img('rect/1a.webp'), num(re.sub(r'^10', str(10-len(NO_RECT)), t(14).strip()))),
     comp(img('let/c2.webp', style='max-height:13mm'), num(t(15))),
     comp(img('tok/vp2.webp', style='max-height:12mm') + img('tok/vp1.webp', style='max-height:12mm'),
          num(t(16).rstrip(' (')) + '<br>(' + esc(t(17).strip().rstrip('+').strip()) + ', ' + esc(t(18).strip().rstrip(')')) + ')'),
     comp(img('tok/bologna_back.webp', style='max-height:12mm'), num(t(19))),
+    comp(img('tok/const_noble.webp', style='max-height:12mm'), num(nw('ct'))),
     comp(img('ic/trav.png', style='max-height:12mm'), num(t(20))),
 ]
 add('<div class="comp">' + ''.join(items) + '</div>')
@@ -89,12 +93,12 @@ add(f'<div class="compx">{ico("coin")}{ico("infl")} {esc(re.sub(r"^XX ", "", t(2
 h2(t(23))
 steps = [
     esc(t(24)),
-    esc(t(25)) + f'<div class="note">{esc(t(26))}{img("tok/bologna_back.webp","ico")}{esc(t(27))}</div>',
+    esc(t(25)) + f'<div class="note">{esc(t(26))}{img("tok/bologna_back.webp","ico")}{esc(t(27))}<br>{esc(nw("byz1"))}{img("tok/const_noble.webp","ico")}{esc(nw("byz2"))}</div><div class="note tip">{esc(nw("tip"))}</div>',
     esc(t(28)) + img('let/c2.webp', 'ico') + esc(t(29)),
     esc(t(30)) + img('cards/40.webp', 'ico tall') + esc(t(31)) + img('cards/20.webp', 'ico tall') + esc(t(32)),
     esc(t(33)) + ico('rect') + ' ' + esc(t(34)),
     esc(t(35)) + img('obj/A1.webp', 'ico') + esc(t(36)),
-    esc(t(37)) + img('tok/vp2.webp', 'ico') + esc(t(38)) + img('tok/vp1.webp', 'ico') + esc(t(39)),
+    esc(nw('s7')) + img('tok/vp2.webp', 'ico') + esc(nw('s7b')) + '<ul class="s7">' + ''.join(f'<li>{esc(nw(k))}</li>' for k in ('s7_2', 's7_3', 's7_4')) + '</ul>',
     esc(t(40)) + ico('trav'),
     esc(t(41)) + ico('book') + esc(t(42)),
     esc(t(43)) + img('cards/1.webp', 'ico tall') + esc(t(44)) + '<i>' + esc(t(45)) + '</i>' + esc(t(46)) + '<i>' + esc(t(47)) + '</i>' + esc(t(48)),
@@ -188,9 +192,8 @@ def journey(c, name, note, cities):
         nt = f'<div class="note">{esc(note)} ' + ''.join(img(f'tok/const_{k}.webp', 'ico') for k in ['artist', 'merchant', 'noble', 'religious']) + '</div>'
     return f'<div class="jr"><div class="jh">{img(f"tok/country_{c}.webp","flag")}<span>{esc(name.strip())}</span></div>{nt}<div class="jc">{"".join(cities)}</div></div>'
 h2(t(174))
-for j in J: add(journey(*j))
-h2(t(216))
-for j in JG: add(journey(*j))
+ALL = {j[0]: j for j in J + JG}
+for c in ['byz', 'ger', 'eng', 'fra', 'ita', 'mor', 'por', 'slk', 'spa']: add(journey(*ALL[c]))
 
 h2(t(240))
 def row(title, pairs):
