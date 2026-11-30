@@ -34,6 +34,8 @@ function countType(pl,t){ return countTypeRaw(pl,t)+(wild(pl)?1:0); }
 function countLvl(pl,l){ return chars(pl).filter(co=>CARD[co.id].lvl===l).length+(wild(pl)&&l>=1?1:0); }
 function journeys(pl){ return pl.trav.filter(x=>x>=12).length; }
 function hasRect(pl,id){ return !!(pl.rector && pl.rector.tile===id); }
+// Émérites au sens des règles : avec le Recteur 5b, le Recteur compte aussi comme un Émérite (sauf pour Constantinople)
+function emers(pl){ return hasRect(pl,'5b')?[...pl.emer,pl.rector.card]:pl.emer; }
 function vp(s,p){ const pl=P(s,p); return pl.played.length + Object.values(pl.emTok).reduce((a,b)=>a+b,0) + (pl.rector?1:0) + pl.bologna + pl.constTok.length; }
 function canPay(pl,c,i){ if(hasRect(pl,'2b')) return pl.coins+pl.infl>=c+i; return pl.coins>=c && pl.infl>=i; }
 function pay(pl,c,i){
@@ -101,10 +103,10 @@ function bookOk(s,p,bid){
   const pl=P(s,p), c=BOOK[bid].cond;
   const ofT=(arr,t)=>arr.some(co=>CARD[co.id].type===t);
   switch(c.k){
-    case 'spe': return ofT(pl.students,c.v)&&ofT(pl.profs,c.v)&&ofT(pl.emer,c.v);
+    case 'spe': return ofT(pl.students,c.v)&&ofT(pl.profs,c.v)&&ofT(emers(pl),c.v);
     case 'prof4': return D.TYPES.every(t=>ofT(pl.profs,t));
     case 'cities': return pl.cities>=c.v;
-    case 'pe': return pl.profs.some(co=>CARD[co.id].lvl===c.p) && pl.emer.some(co=>CARD[co.id].lvl===c.e);
+    case 'pe': return pl.profs.some(co=>CARD[co.id].lvl===c.p) && emers(pl).some(co=>CARD[co.id].lvl===c.e);
     case 'woa2': return woaList(pl,true).filter(w=>w===c.v).length>=2;
     case 'coins': return pl.coins>=c.v;
     case 'infl': return pl.infl>=c.v;
@@ -126,7 +128,7 @@ function objOk(s,p,tile){
     case 'B1': return journeys(pl)>=1 && pl.coins>=6 && pl.infl>=6;
     case 'B2': return journeys(pl)>=2;
     case 'C1': return pl.profs.length>=5;
-    case 'C2': return pl.emer.length>=3;
+    case 'C2': return emers(pl).length>=3;
     case 'D1': return new Set(woaList(pl)).size>=5;
     case 'D2': return woaList(pl).length>=7;
   }
@@ -150,7 +152,7 @@ function objProgress(s,p,tile){
     case 'B1': return cap(Math.max(...pl.trav)/12)*0.5+cap(Math.min(pl.coins,6)/6)*0.25+cap(Math.min(pl.infl,6)/6)*0.25;
     case 'B2': return cap(pl.trav.slice().sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0)/24);
     case 'C1': return cap(pl.profs.length/5);
-    case 'C2': return cap(pl.emer.length/3);
+    case 'C2': return cap(emers(pl).length/3);
     case 'D1': return cap(new Set(woaList(pl)).size/5);
     case 'D2': return cap(woaList(pl).length/7);
   }
@@ -161,7 +163,7 @@ function autoClaim(s,p){
   D.TYPES.forEach(t=>{
     if(pl.emTok[t]!==undefined) return;
     if(VAR.maxObj && Object.keys(pl.emTok).length>=VAR.maxObj) return;
-    if(!pl.emer.some(co=>CARD[co.id].type===t)) return;
+    if(!emers(pl).some(co=>CARD[co.id].type===t)) return;
     const o=s.objSlots[t]; if(!o.stack.length) return;
     if(objOk(s,p,o.tile)){ const v=o.stack.shift(); pl.emTok[t]=v; log(s,M('log_obj',pl.name,TY(t),M('O_'+o.tile),v)); }
   });
@@ -297,6 +299,7 @@ function step(s,t){
     log(s,M('log_activate',pn(s,p),TY(t.type),list.map(cn).join(', ')));
     for(let k=list.length-1;k>=0;k--) pushSeq(s,p,CARD[list[k]].A);
     pushSeq(s,p,D.BOARD[t.type]);
+    if(hasRect(pl,'5a')) pushSeq(s,p,D.BOARD[t.type]);   // Recteur 5a (Fondateur) : la capacité du plateau s'active 2 fois
     return; }
   case 'refill': refill(s); return;
   case 'discardFor':
@@ -331,7 +334,7 @@ function step(s,t){
     ask(s,p,'beijing',M('q_beijing',pn(s,p),3-t.left),opts,t); return; }
   case 'thess':
     log(s,M('log_thess',pn(s,p)));
-    for(let k=pl.emer.length-1;k>=0;k--) pushSeq(s,p,CARD[pl.emer[k].id].A);
+    { const E=emers(pl); for(let k=E.length-1;k>=0;k--) pushSeq(s,p,CARD[E[k].id].A); }
     return;
   case 'restore': {
     const pd=t.pd;
@@ -461,8 +464,6 @@ function doPromo(s,p,to,idx,free){
     if(!free) pay(pl,Math.max(0,idx+1-red),VAR.rcost); pl.profs.splice(idx,1); pl.rector={card:co,tile,type:ty}; s.rectSlots[ty]=null;
     log(s,M('log_rector',pl.name,cn(co.id),M('R_'+tile)));
     if(tile==='2b') drawBooks(s,p,1);
-    if(tile==='5a') s.stack.push({k:'fes',p,noAct:true});
-    if(tile==='5b'){ s.stack.push({k:'promo',p}); s.stack.push({k:'move',p,n:5}); }
   }
 }
 
@@ -550,7 +551,7 @@ function endTurn(s){
 }
 function finish(s){
   s.over=true; s.phase='over'; s.pending=null;
-  const rank=s.players.map((pl,k)=>({k,vp:vp(s,k),r:pl.rector?1:0,e:pl.emer.length,pr:pl.profs.length,st:pl.students.length}));
+  const rank=s.players.map((pl,k)=>({k,vp:vp(s,k),r:pl.rector?1:0,e:emers(pl).length,pr:pl.profs.length,st:pl.students.length}));
   rank.sort((a,b)=>b.vp-a.vp||b.r-a.r||b.e-a.e||b.pr-a.pr||b.st-a.st);
   s.ranking=rank;
   const top=rank[0]; s.winners=rank.filter(x=>x.vp===top.vp&&x.r===top.r&&x.e===top.e&&x.pr===top.pr&&x.st===top.st).map(x=>x.k);
@@ -581,14 +582,14 @@ function evalState(s,p){
   v += pl.students.length*W.stu + pl.profs.reduce((a,co)=>a+W.prof+CARD[co.id].A.length*W.abil+CARD[co.id].trig.length*W.trig,0) + pl.emer.length*W.emer;
   v += pl.trav.reduce((a,x)=>a+x*W.trav+(x>=12?W.journey:0),0);
   v += pl.hand.reduce((a,b)=>a+(bookOk(s,p,b)?W.bookOk:W.book),0);
-  D.TYPES.forEach(t=>{ if(pl.emTok[t]===undefined && pl.emer.some(co=>CARD[co.id].type===t) && s.objSlots[t].stack.length) v+=W.emObj; });
+  D.TYPES.forEach(t=>{ if(pl.emTok[t]===undefined && emers(pl).some(co=>CARD[co.id].type===t) && s.objSlots[t].stack.length) v+=W.emObj; });
   // progression vers les objectifs Émérites encore disponibles (le personnage du Recteur 3b y contribue)
-  D.TYPES.forEach(t=>{ if(pl.emTok[t]!==undefined || !s.objSlots[t].stack.length) return; v+=(W.objp===undefined?2:W.objp)*objProgress(s,p,s.objSlots[t].tile)*(pl.emer.some(co=>CARD[co.id].type===t)?1.5:1); });
+  D.TYPES.forEach(t=>{ if(pl.emTok[t]!==undefined || !s.objSlots[t].stack.length) return; v+=(W.objp===undefined?2:W.objp)*objProgress(s,p,s.objSlots[t].tile)*(emers(pl).some(co=>CARD[co.id].type===t)?1.5:1); });
   v += woaList(pl).length*W.woa;
   if(pl.rector){ v+=W.rector;
     // pouvoir permanent du Recteur : sa valeur dépend des tours restants
     const left=Math.max(1,11.5-s.turnNo/s.players.length), unit=(W.coin+W.infl)/2;
-    const perTurn={'1a':0.8,'1b':1.3,'2a':0.7,'2b':0.5,'3a':0.7,'3b':0.4,'4a':0.8,'4b':1.3}[pl.rector.tile]||0;
+    const perTurn={'1a':0.8,'1b':1.3,'2a':0.7,'2b':0.5,'3a':0.7,'3b':0.4,'4a':0.8,'4b':1.3,'5a':0.6,'5b':0.2}[pl.rector.tile]||0;
     v+=(W.rpow===undefined?1:W.rpow)*perTurn*left*unit + (pl.rector.tile==='3b'?3:0);
   }
   // progression vers le Recteur : influence épargnée si un Professeur peut y prétendre
@@ -603,7 +604,7 @@ let LIN=null;
 let ECOST=6;   // coût en pièces de la promotion Professeur → Émérite (variante testable)
 function setECost(x){ ECOST=x||6; }
 // variantes de règles testables en simulation (valeurs officielles par défaut)
-const NO_RECT=['5a','5b'];   // tuiles Recteur retirées du jeu pour le moment (vider le tableau pour les remettre)
+const NO_RECT=[];   // tuiles Recteur retirées du jeu (ex. ['5a','5b']) ; vide = les 10 tuiles en jeu
 const RULESETS={classic:{goal:8,tok:[3,2],rcost:8,noRect:NO_RECT}, six:{goal:6,tok:[2,1],rcost:6,tokBy:{2:[2],3:[2,1],4:[2,2]},noRect:NO_RECT}};   // règle des 6 : un jeton de moins que de joueurs (2 · 2/1 · 2/2)   // règle d'origine / « règle des 6 »
 const VAR={goal:8,tok:[3,2],maxObj:0,rcost:8,noRect:[]};   // règles de la partie en cours de calcul (recopiées depuis s.rules)
 let TESTVAR=null;
@@ -623,17 +624,17 @@ function evalFeat(s,p){
   f.lvl=ch.reduce((a,c)=>a+CARD[c.id].lvl,0);
   f.stu=pl.students.length; f.stu2=f.stu*f.stu; f.prof=pl.profs.length; f.prof2=f.prof*f.prof;
   f.abil=pl.profs.reduce((a,c)=>a+CARD[c.id].A.length,0); f.trig=pl.profs.reduce((a,c)=>a+CARD[c.id].trig.length,0);
-  f.emer=pl.emer.length;
+  f.emer=emers(pl).length;
   f.trav=pl.trav.reduce((a,x)=>a+x,0); f.journey=pl.trav.filter(x=>x>=12).length;
   let nc=0; pl.trav.forEach((x,tr)=>{ const cy=D.countries[s.tracks[tr]].cities.map(c=>c[0]).filter(m=>m>x); if(cy.length) nc+=1/(cy[0]-x); }); f.ncity=nc;
   f.bookOk=nb; f.book=pl.hand.length-nb;
   let eo=0, op=0;
-  D.TYPES.forEach(t=>{ if(pl.emTok[t]!==undefined || !s.objSlots[t].stack.length) return; const has=pl.emer.some(c=>CARD[c.id].type===t); if(has) eo++; op+=objProgress(s,p,s.objSlots[t].tile)*(has?1.5:1); });
+  D.TYPES.forEach(t=>{ if(pl.emTok[t]!==undefined || !s.objSlots[t].stack.length) return; const has=emers(pl).some(c=>CARD[c.id].type===t); if(has) eo++; op+=objProgress(s,p,s.objSlots[t].tile)*(has?1.5:1); });
   f.emObj=eo; f.objp=op;
   f.woa=woaList(pl).length;
   const left=Math.max(1,11.5-s.turnNo/n);
   f.rector=pl.rector?1:0;
-  f.rpow=pl.rector?({'1a':0.8,'1b':1.3,'2a':0.7,'2b':0.5,'3a':0.7,'3b':0.4,'4a':0.8,'4b':1.3}[pl.rector.tile]||0)*left:0;
+  f.rpow=pl.rector?({'1a':0.8,'1b':1.3,'2a':0.7,'2b':0.5,'3a':0.7,'3b':0.4,'4a':0.8,'4b':1.3,'5a':0.6,'5b':0.2}[pl.rector.tile]||0)*left:0;
   f.r3b=pl.rector&&pl.rector.tile==='3b'?1:0;
   const rcan=!pl.rector && pl.profs.some(c=>s.rectSlots[CARD[c.id].type]);
   f.rprog=rcan?Math.min(pl.infl,VAR.rcost):0; f.eprog=pl.profs.length?Math.min(pl.coins,ECOST):0;

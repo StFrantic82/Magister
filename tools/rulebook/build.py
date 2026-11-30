@@ -29,7 +29,7 @@ def ico(name, cls='ico'):
 def img(path, cls='', style=''):
     return f'<img class="{cls}" src="{M}{path}" style="{style}">'
 
-NO_RECT = ['5a', '5b']  # Rector tiles removed from the game for now (keep in step with engine.js)
+NO_RECT = []  # Rector tiles removed from the game (keep in step with engine.js)
 TYPES = ''.join(ico('t_' + k) for k in 'ANRM')
 L = {
  'en': dict(rb='Rulebook', vp='1 VP', ex='Example', opp='Marco', rulesof='Rules of the game',

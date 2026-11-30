@@ -42,7 +42,7 @@ Dans le code, `RULESETS` et `rulesOf(s)` sont dans `engine.js`, et `curRules()` 
 - Les Livres se jouent ou se défaussent uniquement en cliquant dessus.
 - La défausse de Salé est obligatoire. Une Promotion choisie doit être faite.
 - Le premier joueur est tiré au sort.
-- Rectors 5a et 5b : dans le jeu, mais **jamais dans les simulations d'analyse** (`noRect:['5a','5b']`).
+- Recteurs 5a et 5b : nouvelles tuiles depuis le 30/11/2026 (les anciennes, à effet immédiat, sont abandonnées). **5a Fondateur** : la capacité imprimée sur le plateau s'active 2 fois. **5b** : le Recteur compte aussi comme un Émérite pour tous les effets (objectif Émérite de son type, Livres, objectif C2, Thessalonique, départage), sauf Constantinople (fonction `emers(pl)` dans engine.js). Tests : `tools/rect5test.js`. Premières simulations (780 parties) : 5b prise par 78 % des joueurs qui le peuvent, indice de victoire 1,26 (la plus forte) ; 5a prise 30 %, indice 0,95. `NO_RECT` (engine.js) permet de retirer des tuiles.
 - Martin (carte 39) active **Religieux**. Son image a été retouchée en attendant l'illustrateur, et l'original est conservé hors du dépôt. On a ainsi 11 cartes par type activé, plus 15 Jokers et 5 cartes sans activation.
 
 ## IA
