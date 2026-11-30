@@ -263,7 +263,7 @@ function render(){
       const cy=C.cities.find(c=>c[0]===n);
       const cell=el('div',{class:'cell'+(cy?' city':'')+(n===12?' finish':''),title:cy?'':t('ui_cell',n)});
       if(moveOpt[ti]!==undefined && n===mePl.trav[ti]+1){ cell.classList.add('target'); const k=moveOpt[ti]; cell.addEventListener('click',ev=>{ ev.stopImmediatePropagation(); act(k); }); }
-      if(cy){ cell.style.backgroundImage='url(city/'+cy[1]+'.webp)'; cell.addEventListener('click',()=>zoomImg('city/'+cy[1]+'.webp',t('CY_'+cy[1])+' ('+n+')',t('CE_'+cy[1]))); }
+      if(cy){ cell.style.backgroundImage='url(city/'+cy[1]+'.webp)'; cell.addEventListener('click',()=>zoomImg('city/'+cy[1]+'.webp?v=2',t('CY_'+cy[1])+' ('+n+')',t('CE_'+cy[1]))); }
       else cell.appendChild(el('span',{class:'n'},n||'⚑'));
       const tv=el('div',{class:'travs'}); S.players.forEach(pl=>{ if(pl.trav[ti]===n) tv.appendChild(el('span',{class:'horse',title:pl.name},el('i',{style:'background:'+pl.color}))); });
       cell.appendChild(tv); line.appendChild(cell);
@@ -392,7 +392,7 @@ function renderDecide(){
   if((pd.kind==='setupBook'||pd.kind==='discardFor')&&isMine(pd.p)) d.appendChild(el('div',{class:'hint'},icon('book',22,'margin-right:6px'),t(pd.kind==='setupBook'?'ui_setupBookHint':'ui_discForHint')));
   pd.opts.forEach((o,k)=>{ if(filter&&!filter.includes(k)) return; if((pd.kind==='setupBook'||pd.kind==='discardFor')&&isMine(pd.p)) return; if(hideBooks&&(o.play!==undefined||o.disc!==undefined)&&(pd.kind==='turn'||pd.kind==='end')) return;
     const b=el('button',{class:(o.endTurn?'primary':'')+(THUMB[pd.kind]&&o.cards?' cbtn':''),onclick:()=>act(k)});
-    if(pd.kind==='beijing'&&o.city){ b.classList.add('lbtn','cbtn2'); b.title=tm(o.label); b.appendChild(el('img',{src:'city/'+o.city+'.webp',alt:tm(o.label)})); opts.appendChild(b); return; }
+    if(pd.kind==='beijing'&&o.city){ b.classList.add('lbtn','cbtn2'); b.title=tm(o.label); b.appendChild(el('img',{src:'city/'+o.city+'.webp?v=2',alt:tm(o.label)})); opts.appendChild(b); return; }
     if(pd.kind==='letter'&&o.letter){ b.classList.add('lbtn'); b.title=tm(o.label); b.appendChild(el('img',{src:'let/'+o.letter+'.webp',alt:tm(o.label)})); opts.appendChild(b); return; }
     if(THUMB[pd.kind]&&o.cards){ const row=el('div',{class:'cthumbs'}); o.cards.forEach(id=>row.appendChild(el('img',{src:'cards/'+id+'.webp?v=6',alt:CARD[id].name}))); b.appendChild(row); }
     { const tys=new Set(); (function w(x){ if(!x||typeof x!=='object') return; if(Array.isArray(x)){ x.forEach(w); return; } const m=/^T_([ANMR])$/.exec(x.m||''); if(m) tys.add(m[1]); (x.a||[]).forEach(w); })(o.label);
@@ -990,7 +990,7 @@ function renderStats(){
       {h:t('st_games'),num:1,f:r=>r.n},
       {h:t('st_rounds'),num:1,f:r=>avg(r.r),r:r=>el('span',{},r.r.length?avg(r.r).toFixed(1):'—')}],Object.values(ct),'countries'))));
   box.appendChild(el('div',{class:'pcard'},el('h3',{},t('st_cities')),sortable([
-      {h:t('st_city'),f:r=>t('CY_'+r.k),r:r=>el('span',{},el('img',{class:'th',src:'city/'+r.k+'.webp'}),t('CY_'+r.k),el('span',{class:'muted'},' — '+t('C_'+r.c)))},
+      {h:t('st_city'),f:r=>t('CY_'+r.k),r:r=>el('span',{},el('img',{class:'th',src:'city/'+r.k+'.webp?v=2'}),t('CY_'+r.k),el('span',{class:'muted'},' — '+t('C_'+r.c)))},
       {h:t('st_games'),num:1,f:r=>r.app},
       {h:t('st_reached'),num:1,f:r=>r.app?r.n/r.app:-1,r:r=>barCell(r.app?r.n/r.app:0,Math.max(...Object.values(cy).map(x=>x.app?x.n/x.app:0)),r.app?(r.n/r.app).toFixed(2):'—')},
       {h:t('st_cityWin'),num:1,f:r=>r.pn?r.pw/r.pn:-1,r:r=>el('span',{},r.pn?Math.round(100*r.pw/r.pn)+'%':'—')}],Object.values(cy).filter(x=>x.app),'cities')));
@@ -1000,7 +1000,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2611301700'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2611301800'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;
