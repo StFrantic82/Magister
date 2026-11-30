@@ -83,6 +83,16 @@ NEW = {
  's7_4': ("4 players: two 2 VP tokens.", "4 joueurs : deux jetons 2 PV.", "4 giocatori: due segnalini da 2 PV.", "4 jugadores: dos fichas de 2 PV."),
 }
 
+# 30/11 soir : à 4 joueurs, 3 jetons par objectif (2/1/1) -> 4 jetons de 2 PV et 8 de 1 PV
+SUB.setdefault(17,{}); SUB.setdefault(18,{})
+for L in ('en','fr','it','es'):
+    SUB[17].setdefault(L,[]).append((' 8 ',' 4 ')); SUB[18].setdefault(L,[]).append((' 4 ',' 8 '))
+SUB[102]['en'].append(("the next token is worth 1 VP in 3-player games and 2 VP in 4-player games;","the following tokens are worth 1 VP;"))
+SUB[102]['fr']=SUB[102].get('fr',[])+[("le jeton suivant vaut 1 PV à 3 joueurs et 2 PV à 4 joueurs ;","les jetons suivants valent 1 PV ;")]
+SUB[102]['it'].append(("il segnalino successivo vale 1 PV a 3 giocatori e 2 PV a 4 giocatori;","i segnalini successivi valgono 1 PV;"))
+SUB[102]['es'].append(("la ficha siguiente vale 1 PV con 3 jugadores y 2 PV con 4 jugadores;","las fichas siguientes valen 1 PV;"))
+NEW['s7_4']=("4 players: one 2 VP token on top of two 1 VP tokens.","4 joueurs : un jeton 2 PV au-dessus de deux jetons 1 PV.","4 giocatori: un segnalino da 2 PV sopra due segnalini da 1 PV.","4 jugadores: una ficha de 2 PV encima de dos fichas de 1 PV.")
+
 def apply(i, lang, s):
     k = L4.index(lang)
     if i in FULL and FULL[i][k] is not None:

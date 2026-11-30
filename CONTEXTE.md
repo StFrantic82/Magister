@@ -75,7 +75,7 @@ On les lance avec Node depuis `tools/`. Ils chargent `../data.js` et `../engine.
 | `gen.js N graine sortie.json` + `fit.py` | Génère des parties puis réapprend les poids de l'IA. |
 | `lvl.js`, `rectest.js`, `slktest.js`, `eltest.js`, `bkpromo.js`, `hctest.js` | Tests de non-régression. |
 
-Exemple de variante : `{"goal":6,"rcost":6,"tokBy":{"2":[2],"3":[2,1],"4":[2,2]},"noRect":["5a","5b"]}`.
+Exemple de variante : `{"goal":6,"rcost":6,"tokBy":{"2":[2],"3":[2,1],"4":[2,1,1]},"noRect":[]}`.
 
 ## Façon de travailler attendue
 
@@ -88,3 +88,5 @@ Exemple de variante : `{"goal":6,"rcost":6,"tokBy":{"2":[2],"3":[2,1],"4":[2,2]}
 - Retours des auteurs sur la règle des 6 et sur les jetons selon le nombre de joueurs.
 - Corriger l'illustration de Martin (icône Religieux) chez l'illustrateur.
 - Le salon d'une partie en ligne n'affiche pas la règle choisie aux invités.
+- Jetons Émérite (règle des 6) : 1 jeton de 2 PV à 2 joueurs ; 2 PV puis 1 PV à 3 joueurs ; 2 PV, 1 PV, 1 PV à 4 joueurs (depuis le 30/11/2026, avant 2/2). Matériel : 4 jetons de 2 PV et 8 de 1 PV.
+- Zone université : visuel du plateau personnel (tok/playerboard.webp) avec le Recteur dans le cadre en haut à gauche, les jetons Émérite dans les 4 cases de type, et les rangées Émérites / Professeurs / Étudiants alignées sur les chapeaux (CSS .pbwrap).

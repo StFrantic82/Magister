@@ -328,8 +328,15 @@ function renderTabs(sel){
     if(!arr.length&&!extra) cs.appendChild(el('span',{class:'muted'},'—'));
     return el('div',{class:'urow'},el('div',{class:'rlw'},ico?icon(ico,26,''):null,el('div',{class:'rl'},label)),cs);
   };
-  if(pl.rector){ const ri=el('img',{src:'rect/'+pl.rector.tile+'.webp?v=8',title:t('ui_rector')+' : '+t('R_'+pl.rector.tile),class:'rtile nopv',style:'width:96px;height:auto;aspect-ratio:139/200;object-fit:contain;align-self:flex-start;flex:0 0 auto;border-radius:6px;cursor:zoom-in'}); ri.onclick=()=>zoomImg('rect/'+pl.rector.tile+'.webp?v=8',t('ui_rRector'),t('R_'+pl.rector.tile)); u.appendChild(rowEl(t('ui_rRector'),[pl.rector.card],ri,'rect')); }
-  u.appendChild(rowEl(t('ui_rEmer'),pl.emer,null,'emer')); u.appendChild(rowEl(t('ui_rProf'),pl.profs,null,'prof')); u.appendChild(rowEl(t('ui_rStu'),pl.students,null,'stu'));
+  // plateau personnel : Recteur en haut à gauche, jetons Émérite dans les 4 cases, rangées de cartes à hauteur des chapeaux
+  const pb=el('div',{class:'pboard'});
+  const rs=el('div',{class:'pb-rect'});
+  if(pl.rector){ const ci=cardImg(pl.rector.card.id); if(sel.has(pl.rector.card.id)) ci.classList.add('sel'); rs.appendChild(ci);
+    const ri=el('img',{src:'rect/'+pl.rector.tile+'.webp?v=8',title:t('ui_rector')+' : '+t('R_'+pl.rector.tile),class:'pb-rtile'}); ri.onclick=()=>zoomImg('rect/'+pl.rector.tile+'.webp?v=8',t('ui_rRector'),t('R_'+pl.rector.tile)); rs.appendChild(ri); }
+  pb.appendChild(rs);
+  ['A','M','N','R'].forEach(ty=>{ const v=pl.emTok[ty]; const sl=el('div',{class:'pb-em pb-em-'+ty,title:TN(ty)}); if(v!==undefined) sl.appendChild(el('img',{src:'tok/vp'+v+'.webp?v=8',alt:v+' '+t('ui_vp'),title:t('ui_vpEm',v,TN(ty))})); pb.appendChild(sl); });
+  const rowAt=(cls,label,arr)=>{ const r=rowEl(label,arr,null,null); r.classList.add('pb-row',cls); return r; };
+  u.appendChild(el('div',{class:'pbwrap'},pb,rowAt('pb-r-em',t('ui_rEmer'),pl.emer),rowAt('pb-r-pr',t('ui_rProf'),pl.profs),rowAt('pb-r-st',t('ui_rStu'),pl.students)));
   u.appendChild(boardHelp(pl));
   const nHum=S.players.filter(x=>!x.ai).length;
   const showHand = mode==='local' ? (!pl.ai && (nHum<=1 || (S.pending&&S.pending.p===tab))) : isMine(tab);
@@ -1000,7 +1007,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2611302300'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2611302400'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;
