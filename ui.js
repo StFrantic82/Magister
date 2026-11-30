@@ -275,7 +275,7 @@ function render(){
   ['N','R','A','M'].forEach(ty=>{
     const id=S.rectSlots[ty]; const owner=S.players.find(pl=>pl.rector&&pl.rector.type===ty);
     const box=el('div',{class:'tslot t-'+ty});
-    if(id){ const im=el('img',{src:'rect/'+id+'.webp?v=2',alt:''}); im.onclick=()=>zoomImg('rect/'+id+'.webp?v=2',t('ui_rectorOf',TN(ty)),t('ui_rectCost',t('R_'+id))); box.appendChild(im); }
+    if(id){ const im=el('img',{src:'rect/'+id+'.webp?v=3',alt:''}); im.onclick=()=>zoomImg('rect/'+id+'.webp?v=3',t('ui_rectorOf',TN(ty)),t('ui_rectCost',t('R_'+id))); box.appendChild(im); }
     else box.appendChild(el('img',{src:'rect/back.webp',alt:''}));
         box.appendChild(el('div',{},el('b',{},icon('t_'+ty,22,'margin-right:5px;width:22px;cursor:default'),TN(ty)),el('br'),id?t('R_'+id):t('ui_takenBy',owner?owner.name:'?')));
     rs.appendChild(box);
@@ -328,7 +328,7 @@ function renderTabs(sel){
     if(!arr.length&&!extra) cs.appendChild(el('span',{class:'muted'},'—'));
     return el('div',{class:'urow'},el('div',{class:'rlw'},ico?icon(ico,26,''):null,el('div',{class:'rl'},label)),cs);
   };
-  if(pl.rector){ const ri=el('img',{src:'rect/'+pl.rector.tile+'.webp?v=2',title:t('ui_rector')+' : '+t('R_'+pl.rector.tile),class:'rtile nopv',style:'width:96px;height:auto;aspect-ratio:139/200;object-fit:contain;align-self:flex-start;flex:0 0 auto;border-radius:6px;cursor:zoom-in'}); ri.onclick=()=>zoomImg('rect/'+pl.rector.tile+'.webp?v=2',t('ui_rRector'),t('R_'+pl.rector.tile)); u.appendChild(rowEl(t('ui_rRector'),[pl.rector.card],ri,'rect')); }
+  if(pl.rector){ const ri=el('img',{src:'rect/'+pl.rector.tile+'.webp?v=3',title:t('ui_rector')+' : '+t('R_'+pl.rector.tile),class:'rtile nopv',style:'width:96px;height:auto;aspect-ratio:139/200;object-fit:contain;align-self:flex-start;flex:0 0 auto;border-radius:6px;cursor:zoom-in'}); ri.onclick=()=>zoomImg('rect/'+pl.rector.tile+'.webp?v=3',t('ui_rRector'),t('R_'+pl.rector.tile)); u.appendChild(rowEl(t('ui_rRector'),[pl.rector.card],ri,'rect')); }
   u.appendChild(rowEl(t('ui_rEmer'),pl.emer,null,'emer')); u.appendChild(rowEl(t('ui_rProf'),pl.profs,null,'prof')); u.appendChild(rowEl(t('ui_rStu'),pl.students,null,'stu'));
   u.appendChild(boardHelp(pl));
   const nHum=S.players.filter(x=>!x.ai).length;
@@ -970,7 +970,7 @@ function renderStats(){
       {h:t('st_played'),num:1,f:r=>r.n,r:r=>barCell(r.n,Math.max(...Object.values(bs).map(x=>x.n)),String(r.n))},
       {h:t('st_playedWin'),num:1,f:r=>r.n?r.w/r.n:-1,r:r=>el('span',{},pct(r.w,r.n))}],Object.values(bs),'books')),
     el('div',{class:'pcard'},el('h3',{},t('st_rectors')),sortable([
-      {h:t('st_rector'),f:r=>t('R_'+r.id),r:r=>{ const im=el('img',{class:'th',src:'rect/'+r.id+'.webp?v=2'}); im.onclick=()=>zoomImg('rect/'+r.id+'.webp?v=2',t('ui_rRector'),t('R_'+r.id)); return el('span',{},im,t('R_'+r.id)); }},
+      {h:t('st_rector'),f:r=>t('R_'+r.id),r:r=>{ const im=el('img',{class:'th',src:'rect/'+r.id+'.webp?v=3'}); im.onclick=()=>zoomImg('rect/'+r.id+'.webp?v=3',t('ui_rRector'),t('R_'+r.id)); return el('span',{},im,t('R_'+r.id)); }},
       {h:t('st_taken'),num:1,f:r=>r.app?r.n/r.app:-1,r:r=>el('span',{},pct(r.n,r.app))},
       {h:t('st_takenWin'),num:1,f:r=>r.n?r.w/r.n:-1,r:r=>el('span',{},pct(r.w,r.n))}],Object.values(rs),'rects'))));
   // objectifs + pays + villes
@@ -1000,7 +1000,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2611301100'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2611301200'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;
