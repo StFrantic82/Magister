@@ -342,15 +342,18 @@ button.small{padding:3px 10px;font-size:14px}
 .seg.segw button{width:auto;padding:3px 14px;font-size:16px}
 
 /* plateau personnel */
-.pbwrap{--bw:190px;--cw:78px;position:relative;height:calc(var(--bw)*3048/1064);margin:8px 0}
-.pboard{position:absolute;left:0;top:0;width:var(--bw);height:100%;background:url(tok/playerboard.webp?v=8) center/100% 100% no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.pbwrap{--bw:190px;--cw:78px;--rc:0px;position:relative;height:calc(var(--bw)*3048/1064);margin:8px 0}
+.pbwrap.hasr{--rc:calc(var(--cw) + 10px)}
+.pboard{position:absolute;left:var(--rc);top:0;width:var(--bw);height:100%;background:url(tok/playerboard.webp?v=8) center/100% 100% no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .pb-rect{position:absolute;left:8.5%;top:6%;width:33%;height:17%;display:flex;align-items:center;justify-content:center}
-.pb-rect .card{width:auto;height:100%;max-width:100%;object-fit:contain}
-.pb-rtile{position:absolute;right:-14%;bottom:-8%;width:46%;border-radius:4px;cursor:zoom-in;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pb-rtile{height:96%;width:auto;border-radius:4px;cursor:zoom-in;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pb-rcard{position:absolute;left:0;top:5%;width:var(--cw);text-align:center}
+.pb-rcard .ucard{width:100%}
+.pb-rcard .rl2{font-family:'IM Fell English SC';font-size:14px;opacity:.75;margin-top:3px}
 .pb-em{position:absolute;width:19%;height:7%;display:flex;align-items:center;justify-content:center}
 .pb-em img{width:100%;height:auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .pb-em-A{left:46%;top:6.8%}.pb-em-M{left:71%;top:6.8%}.pb-em-N{left:46%;top:15.8%}.pb-em-R{left:71%;top:15.8%}
-.pb-row{position:absolute;left:calc(var(--bw) + 10px);right:0;align-items:center}
+.pb-row{position:absolute;left:calc(var(--rc) + var(--bw) + 10px);right:0;align-items:center}
 .pb-row .ucards{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px;min-height:0}
 .pb-row .ucard{width:var(--cw);flex:0 0 auto}
 .pb-row .rlw{min-width:22px}
@@ -441,12 +444,12 @@ button.small{padding:3px 10px;font-size:14px}
 <div id="decide" class="hidden"></div>
 <div id="zoom" class="hidden"></div>
 
-<script src="data.js?v=2611302400"></script>
-<script src="i18n.js?v=2611302400"></script>
-<script src="i18n2.js?v=2611302400"></script>
-<script src="engine.js?v=2611302400"></script>
-<script src="firebase-config.js?v=2611302400"></script>
-<script src="net-firebase.js?v=2611302400"></script>
-<script src="ui.js?v=2611302400"></script>
+<script src="data.js?v=2611302500"></script>
+<script src="i18n.js?v=2611302500"></script>
+<script src="i18n2.js?v=2611302500"></script>
+<script src="engine.js?v=2611302500"></script>
+<script src="firebase-config.js?v=2611302500"></script>
+<script src="net-firebase.js?v=2611302500"></script>
+<script src="ui.js?v=2611302500"></script>
 </body>
 </html>
