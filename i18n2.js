@@ -250,3 +250,10 @@ for(const l of ['fr','en','it','es']){L[l].ui_rule6Sub=L[l].ui_rule6Sub.replace(
 const S={fr:['Passe la souris sur un Étudiant','Passe la souris sur un Personnage'],en:['Hover over a Student','Hover over a Character'],it:['Passa il mouse su uno Studente','Passa il mouse su un Personaggio'],es:['Pasa el ratón sobre un Estudiante','Pasa el ratón sobre un Personaje']};
 for(const l in S)L[l].tu_s9_x=L[l].tu_s9_x.replace(S[l][0],S[l][1]);
 })();
+// 01/12/2026 : Version 2 (coûts de promotion relevés), au choix à l'accueil
+(function(){ const L=window.MAG_I18N, A=(l,o)=>Object.assign(L[l],o);
+A('fr',{ui_rule:'Version du jeu',ui_rule6:'Version 1',ui_ruleV2:'Version 2',ui_rule6Sub:'Professeur 3 pièces · Émérite 6 pièces · Recteur 6 influence · fin à 6 PV',ui_ruleV2Sub:'Coûts relevés : Professeur 4 pièces · Émérite 8 pièces · Recteur 8 influence · fin à 6 PV'});
+A('en',{ui_rule:'Game version',ui_rule6:'Version 1',ui_ruleV2:'Version 2',ui_rule6Sub:'Professor 3 coins · Emeritus 6 coins · Rector 6 influence · ends at 6 VP',ui_ruleV2Sub:'Higher costs: Professor 4 coins · Emeritus 8 coins · Rector 8 influence · ends at 6 VP'});
+A('it',{ui_rule:'Versione del gioco',ui_rule6:'Versione 1',ui_ruleV2:'Versione 2',ui_rule6Sub:'Professore 3 monete · Emerito 6 monete · Rettore 6 influenza · fine a 6 PV',ui_ruleV2Sub:'Costi aumentati: Professore 4 monete · Emerito 8 monete · Rettore 8 influenza · fine a 6 PV'});
+A('es',{ui_rule:'Versión del juego',ui_rule6:'Versión 1',ui_ruleV2:'Versión 2',ui_rule6Sub:'Profesor 3 monedas · Emérito 6 monedas · Rector 6 de influencia · final a 6 PV',ui_ruleV2Sub:'Costes aumentados: Profesor 4 monedas · Emérito 8 monedas · Rector 8 de influencia · final a 6 PV'});
+})();
