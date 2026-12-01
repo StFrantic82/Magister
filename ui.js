@@ -695,8 +695,19 @@ function renderCoach(){
 
 // =========== ENREGISTREMENT DES PARTIES ===========
 const LKEY='mag_stats';
-function localGames(){ try{ return JSON.parse(store.get(LKEY)||'[]'); }catch(e){ return []; } }
-function saveLocal(arr){ let all=localGames().concat(arr); if(all.length>600) all=all.slice(-600); store.set(LKEY,JSON.stringify(all)); }
+const MAXG=3000;   // nombre de parties gardées pour les statistiques (les plus récentes)
+// Stockage local dans IndexedDB (localStorage est limité à ~5 Mo, trop peu pour 3000 parties) ; repli sur localStorage.
+function idb(){ return new Promise((ok,ko)=>{ try{ const r=indexedDB.open('magister',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error); }catch(e){ ko(e); } }); }
+async function idbGet(k){ const d=await idb(); return new Promise((ok,ko)=>{ const q=d.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>ok(q.result); q.onerror=()=>ko(q.error); }); }
+async function idbSet(k,v){ const d=await idb(); return new Promise((ok,ko)=>{ const tx=d.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=()=>ok(); tx.onerror=()=>ko(tx.error); }); }
+async function localGames(){
+  let old=[]; try{ old=JSON.parse(store.get(LKEY)||'[]'); }catch(e){}
+  try{ let a=await idbGet(LKEY); if(!Array.isArray(a)) a=[];
+    if(old.length){ a=old.concat(a).slice(-MAXG); await idbSet(LKEY,a); store.del(LKEY); }   // reprise des parties gardées dans localStorage
+    return a; }catch(e){ return old; }
+}
+async function saveLocal(arr){ let all=(await localGames()).concat(arr); if(all.length>MAXG) all=all.slice(-MAXG);
+  try{ await idbSet(LKEY,all); }catch(e){ while(all.length){ try{ localStorage.setItem(LKEY,JSON.stringify(all)); break; }catch(_){ all=all.slice(Math.ceil(all.length/10)); } } } }
 async function recordGames(arr,src){
   if(!arr.length) return;
   STATS=null;
@@ -707,7 +718,7 @@ async function recordGames(arr,src){
       return;
     }catch(e){ console.warn('db write failed',e); }
   }
-  saveLocal(arr);
+  await saveLocal(arr);
 }
 function maybeRecord(){
   if(!S||!S.over||S._rec) return;
@@ -737,18 +748,20 @@ async function loadStats(){
   const box=$('#stats');
   if(!STATS){
     box.innerHTML=''; box.appendChild(el('div',{class:'orn'},el('span',{},t('st_title')))); box.appendChild(el('p',{style:'color:#f3e7cc;text-align:center'},t('st_loading')));
-    let all=localGames(), shared=false;
+    let all=await localGames(), shared=false;
     if(db){
+      // les plus récentes d'abord quand la base sait trier ; sinon lecture simple
+      const q=async(c,n)=>{ try{ return await db.collection(c).orderBy('t','desc').limit(n).get(); }catch(e){ return await db.collection(c).limit(n).get(); } };
       try{
-        const g=await db.collection('games').limit(1000).get(); g.docs.forEach(d=>all.push(d.data()));
-        const s=await db.collection('sims').limit(500).get(); s.docs.forEach(d=>(d.data().games||[]).forEach(x=>all.push(x)));
+        const g=await q('games',MAXG); g.docs.forEach(d=>all.push(d.data()));
+        const s=await q('sims',500); s.docs.forEach(d=>(d.data().games||[]).forEach(x=>all.push(x)));
         shared=true;
       }catch(e){ console.warn(e); }
     }
     let reset=+(store.get('mag_stats_reset')||0);
     if(db){ try{ const r=await db.doc('ai/stats').get(); if(r.exists) reset=Math.max(reset,r.data().reset||0); }catch(e){} }
     STRESET=reset;
-    STATS={all:all.filter(g=>(g.t||0)>reset),shared,total:all.length};
+    STATS={all:all.filter(g=>(g.t||0)>reset).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,MAXG),shared,total:all.length};
   }
   renderStats();
 }
@@ -1013,7 +1026,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2612011300'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2612011400'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;

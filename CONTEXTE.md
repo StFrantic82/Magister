@@ -96,3 +96,4 @@ Exemple de variante : `{"goal":6,"rcost":6,"tokBy":{"2":[2],"3":[2,1],"4":[2,1,1
 - PCOST/ECOST sont désormais recopiés depuis s.rules dans syncRules (pcost/ecost), plus seulement par setVariant.
 - Textes : ruleTxt applique V2TXT (3→4, 6→8 pièces, 6→8 influence) quand pcost=4. Barre de partie : « · Version 2 ». Stats filtrables par v2.
 - IA : mêmes poids que la Version 1 (pas réentraînée pour v2). Test : tools/v2test.js.
+- Stats (01/12/2026) : MAXG=3000 parties gardées (les plus récentes). Stockage local en IndexedDB (base « magister », magasin « kv », clé mag_stats), reprise automatique de l'ancien localStorage. Lecture de la base partagée triée par t décroissant quand c'est possible.
