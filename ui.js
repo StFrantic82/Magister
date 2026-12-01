@@ -261,7 +261,7 @@ function render(){
     const line=el('div',{class:'track'},el('div',{class:'lab'},el('img',{src:'tok/country_'+COUNTRY_IMG[cn]+'.webp?v=8',alt:''}),el('span',{},el('b',{},E.TR[ti]+' '),t('C_'+cn))));
     for(let n=0;n<=12;n++){
       const cy=C.cities.find(c=>c[0]===n);
-      const cell=el('div',{class:'cell'+(cy?' city':'')+(n===12?' finish':''),title:cy?'':t('ui_cell',n)});
+      const cell=el('div',{class:'cell'+(cy?' city':'')+(n===12?' finish':''),title:cy?t('CY_'+cy[1])+' ('+n+') — '+t('CE_'+cy[1]):t('ui_cell',n)});
       if(moveOpt[ti]!==undefined && n===mePl.trav[ti]+1){ cell.classList.add('target'); const k=moveOpt[ti]; cell.addEventListener('click',ev=>{ ev.stopImmediatePropagation(); act(k); }); }
       if(cy){ cell.style.backgroundImage='url(city/'+cy[1]+'.webp?v=8)'; cell.addEventListener('click',()=>zoomImg('city/'+cy[1]+'.webp?v=8',t('CY_'+cy[1])+' ('+n+')',t('CE_'+cy[1]))); }
       else cell.appendChild(el('span',{class:'n'},n||'⚑'));
@@ -1007,7 +1007,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2611302600'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2611302700'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;
