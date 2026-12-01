@@ -44,7 +44,7 @@ SUB = {
 }
 
 # "Student" card / deck / row becomes "Character" (Student stays the status)
-RENAME_IDX = [8, 9, 10, 31, 32, 44, 51, 54, 67, 69, 70, 71, 72, 86, 99, 112, 113, 115, 117, 118, 129]
+RENAME_IDX = [206, 8, 9, 10, 31, 32, 44, 51, 54, 67, 69, 70, 71, 72, 86, 99, 112, 113, 115, 117, 118, 129]
 RENAME = {
  'en': [("Starting Students", "Starting Characters"), ("Student cards", "Character cards"), ("Student card", "Character card"),
         ("Student deck", "Character deck"), ("Students row", "Characters row"), ("Student row", "Characters row"),
