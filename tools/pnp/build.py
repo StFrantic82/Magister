@@ -179,7 +179,7 @@ def cover(doc):
         ('Cardo', '12 Voyageurs (3 par joueur) · 40 jetons Pièce et 40 jetons Influence (valeur 1).'),
         ('CardoB', 'À savoir'),
         ('Cardo', 'Version 1 du jeu (fin à 6 PV). La règle se télécharge séparément depuis la page d’accueil de l’application.'),
-        ('Cardo', 'Visuels de prototype : la plupart sont nets (cartes ≈ 250 dpi) ; le plateau principal et les petits jetons'),
+        ('Cardo', 'Visuels de prototype : la plupart sont nets (cartes ≈ 300 dpi) ; le plateau principal et les petits jetons'),
         ('Cardo', 'le sont moins (≈ 110–140 dpi) en attendant les fichiers d’impression définitifs.'),
         ('CardoB', 'Printing (EN)'),
         ('Cardo', 'A4 at 100 % scale. Back pages follow their front page: print double-sided, flip on long edge,'),
@@ -194,7 +194,7 @@ def cover(doc):
 def main(out):
     doc = Doc(out)
     cover(doc)
-    # Plateau principal : 4 A4 paysage, largeur totale 540 mm (arches ≈ 62 mm pour des cartes de 63 mm de large)
+    # Plateau principal : 4 A4 paysage, largeur totale 540 mm (arches ≈ 61 mm pour des cartes de 54 mm de large)
     tiled_board(doc, src('tok/board.webp'), 540, 'Plateau principal', 'à assembler : coller sur les pointillés rouges')
     # Plateaux joueur : 2 par page, 92 × 263 mm
     pbw = 92; pbh = round(pbw * 3048 / 1064, 1)
@@ -210,10 +210,10 @@ def main(out):
     DECK2 = [17, 18, 19, 20, 33, 34, 35, 36, 49, 50, 51, 52, 65, 66, 67, 68]
     def back(i): return M + 'cards/back' + ('1' if i <= 16 else '2' if i in DECK2 else '3') + '.webp'
     cards = [(src(f'cards/{i}.webp'), back(i)) for i in range(1, 81)]
-    grid_pages(doc, cards, 63, 88, 'Cartes Personnage', '80 cartes · 63 × 88 mm')
+    grid_pages(doc, cards, 54, 80, 'Cartes Personnage', '80 cartes · 54 × 80 mm')
     # Livres
     books = [(src(f'book/{i}.webp'), M + 'book/back.webp') for i in range(1, 25)]
-    grid_pages(doc, books, 57, 87.6, 'Cartes Livre', '24 cartes · 57 × 88 mm')
+    grid_pages(doc, books, 41, 63, 'Cartes Livre', '24 cartes · 41 × 63 mm')
     # Tuiles : Recteurs, Objectifs (recto-verso), Voyage
     rect = [(src(f'rect/{k}.webp'), src('rect/back.webp')) for k in ['1a', '1b', '2a', '2b', '3a', '3b', '4a', '4b', '5a', '5b']]
     obj = [(src(f'obj/{a}1.webp'), src(f'obj/{a}2.webp')) for a in 'ABCD']
