@@ -267,7 +267,7 @@ function render(){
   const map=el('div',{class:'jmap'});
   S.tracks.forEach((cn,ti)=>{
     const C=D.countries[cn], y=JY[ti];
-    map.appendChild(el('div',{class:'jlab',style:`left:${JX(0)}%;top:${y}%`},el('img',{src:'tok/country_'+COUNTRY_IMG[cn]+'.webp?v=9',alt:''}),el('b',{},E.TR[ti]),el('span',{},' '+t('C_'+cn))));
+    map.appendChild(el('div',{class:'jlab',style:`left:${JX(0)}%;top:${y}%`},el('img',{src:'tok/country_'+COUNTRY_IMG[cn]+'.webp?v=9',alt:''}),el('span',{},t('C_'+cn))));
     for(let n=0;n<=12;n++){
       const cy=C.cities.find(c=>c[0]===n), pos=`left:${JX(n)}%;top:${y}%`;
       if(cy){ const c=el('div',{class:'jcity cell city',style:pos+`;background-image:url(city/${cy[1]}.webp?v=9)`,title:t('CY_'+cy[1])+' ('+n+') — '+t('CE_'+cy[1])});
@@ -1028,7 +1028,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2612020935'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2612020940'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;
