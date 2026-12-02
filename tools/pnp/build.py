@@ -102,6 +102,17 @@ def grid_pages(doc, items, w, h, title, sub, gap=0, backs=True, top=14):
             ys = sorted({ytop - k * (H + g) for k in range(n_rows)} | {ytop - k * (H + g) - H for k in range(n_rows)})
             doc.marks(xs, ys, x0, x0 + gw, ytop - n_rows * H - (n_rows - 1) * g, ytop)
 
+def sheet_pages(doc, imgs, w, h, title, sub, cols=4, rows=2):
+    """Planches simples en A4 paysage (sans verso), cartes jointives avec repères de coupe."""
+    W, H = w * mm, h * mm; per = cols * rows
+    for p0 in range(0, len(imgs), per):
+        chunk = imgs[p0:p0 + per]
+        doc.page(title, sub, landscape=True)
+        gw, gh = cols * W, rows * H; x0 = (doc.w - gw) / 2; ytop = (doc.h + gh) / 2 - 3 * mm
+        for i, p in enumerate(chunk):
+            r, ci = divmod(i, cols); doc.img(p, x0 + ci * W, ytop - (r + 1) * H, W, H)
+        doc.marks([x0 + k * W for k in range(cols + 1)], [ytop - k * H for k in range(rows + 1)], x0, x0 + gw, ytop - gh, ytop)
+
 def mixed_page(doc, groups, title, sub):
     """Plusieurs petits éléments sur une même planche : groups = [(items, w, h, gap, label)], recto puis verso miroir."""
     placed = []; y = PH - 16 * mm
@@ -168,10 +179,11 @@ def cover(doc):
     lines = [
         ('CardoB', 'Impression'),
         ('Cardo', 'Format A4, à 100 % (« taille réelle », sans ajustement à la page). Papier épais ou carte 250 g recommandés.'),
-        ('Cardo', 'Les pages « verso » suivent leur page recto : imprimez en recto-verso, retournement sur le bord long.'),
+        ('Cardo', 'Cartes Personnage : 1 page par niveau pour les dos (à imprimer autant que nécessaire ou au verso des planches).'),
+        ('Cardo', 'Autres éléments : les pages « verso » suivent leur page recto (recto-verso, retournement sur le bord long).'),
         ('Cardo', 'Sans recto-verso : imprimez recto et verso séparément puis collez-les dos à dos avant de découper.'),
         ('Cardo', 'Repères de coupe : traits en marge pour les cartes, pointillés autour des tuiles et jetons.'),
-        ('Cardo', 'Plateau principal : 4 feuilles à assembler ; les pointillés rouges marquent la zone de recouvrement à coller.'),
+        ('Cardo', 'Plateau principal : 4 feuilles à assembler (pointillés rouges = recouvrement). Plateaux joueur : imprimer la page 2 fois.'),
         ('CardoB', 'Contenu'),
         ('Cardo', '1 plateau principal · 4 plateaux joueur · 80 cartes Personnage (16 de départ, 16 de niveau 2, 48 de niveau 3)'),
         ('Cardo', '24 cartes Livre · 10 tuiles Recteur · 4 tuiles Objectif Émérite (recto-verso) · 9 tuiles Voyage · 24 tuiles Ville'),
@@ -196,21 +208,22 @@ def main(out):
     cover(doc)
     # Plateau principal : 4 A4 paysage, largeur totale 540 mm (arches ≈ 61 mm pour des cartes de 54 mm de large)
     tiled_board(doc, src('tok/board.webp'), 540, 'Plateau principal', 'à assembler : coller sur les pointillés rouges')
-    # Plateaux joueur : 2 par page, 92 × 263 mm
-    pbw = 92; pbh = round(pbw * 3048 / 1064, 1)
+    # Plateaux joueur : une page de 2 plateaux (≈ 25,8 cm de haut), à imprimer 2 fois pour 4 joueurs
+    pbh = 258; pbw = round(pbh * 1064 / 3048, 1)
     pb = '/home/claude/pnp/playerboard_hd.jpg'
-    for k in range(2):
-        doc.page('Plateaux joueur', f'{2 * k + 1} et {2 * k + 2} sur 4 · {pbw} × {pbh} mm')
-        for j in range(2):
-            x = (PW - 2 * pbw * mm - 6 * mm) / 2 + j * (pbw * mm + 6 * mm); y = (PH - pbh * mm) / 2 - 3 * mm
-            doc.img(pb, x, y, pbw * mm, pbh * mm)
-            c = doc.c; c.setStrokeColorRGB(.55, .5, .45); c.setLineWidth(.2); c.setDash(1, 1.5)
-            c.rect(x - .5 * mm, y - .5 * mm, pbw * mm + 1 * mm, pbh * mm + 1 * mm); c.setDash()
-    # Cartes Personnage
+    doc.page('Plateaux joueur', f'2 plateaux · {pbw} × {pbh} mm · imprimer cette page 2 fois pour 4 joueurs')
+    for j in range(2):
+        x = (PW - 2 * pbw * mm - 8 * mm) / 2 + j * (pbw * mm + 8 * mm); y = (PH - pbh * mm) / 2 - 3 * mm
+        doc.img(pb, x, y, pbw * mm, pbh * mm)
+        c = doc.c; c.setStrokeColorRGB(.55, .5, .45); c.setLineWidth(.2); c.setDash(1, 1.5)
+        c.rect(x - .5 * mm, y - .5 * mm, pbw * mm + 1 * mm, pbh * mm + 1 * mm); c.setDash()
+    # Cartes Personnage : 8 par page A4 paysage, groupées par niveau ; dos à part (1 page par niveau)
     DECK2 = [17, 18, 19, 20, 33, 34, 35, 36, 49, 50, 51, 52, 65, 66, 67, 68]
-    def back(i): return M + 'cards/back' + ('1' if i <= 16 else '2' if i in DECK2 else '3') + '.webp'
-    cards = [(src(f'cards/{i}.webp'), back(i)) for i in range(1, 81)]
-    grid_pages(doc, cards, 54, 80, 'Cartes Personnage', '80 cartes · 54 × 80 mm')
+    lv1 = list(range(1, 17)); lv2 = DECK2; lv3 = [i for i in range(17, 81) if i not in DECK2]
+    for name, ids in [('niveau 1 (Personnages de départ)', lv1), ('niveau 2', lv2), ('niveau 3', lv3)]:
+        sheet_pages(doc, [src(f'cards/{i}.webp') for i in ids], 54, 80, f'Cartes Personnage — {name}', f'{len(ids)} cartes · 54 × 80 mm')
+    for k, name in [('1', 'niveau 1'), ('2', 'niveau 2'), ('3', 'niveau 3')]:
+        sheet_pages(doc, [M + f'cards/back{k}.webp'] * 8, 54, 80, f'Dos des cartes Personnage — {name}', 'imprimer autant de fois que nécessaire (8 dos par page)')
     # Livres
     books = [(src(f'book/{i}.webp'), M + 'book/back.webp') for i in range(1, 25)]
     grid_pages(doc, books, 41, 63, 'Cartes Livre', '24 cartes · 41 × 63 mm')
