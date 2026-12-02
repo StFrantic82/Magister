@@ -14,8 +14,8 @@ E.setTree({on:true,iters:400});   // Flaminia (Difficile) réfléchit par MCTS d
 let LANG=store.get('mag_lang'); if(!DICT[LANG]){ const n=(navigator.language||'fr').slice(0,2); LANG=DICT[n]?n:'fr'; }
 // Règle choisie à l'accueil ('classic' = 8 PV, 'six' = règle des 6) ; en partie, c'est la règle de la partie qui compte.
 // Choix de la règle sur l'accueil et dans le salon. false = Règle des 6 imposée, option 8 PV masquée (passer à true pour la remettre).
-const RULE_CHOICE=true;
-const RULES_UI=['six','v2'];   // versions proposées à l'accueil (la règle classique à 8 PV n'est plus proposée)
+const RULE_CHOICE=false;   // une seule version jouable pour le moment : la Version 1 (règle des 6)
+const RULES_UI=['six'];
 const ruleKey=r=>RULES_UI.includes(r)?r:'six', ruleLab=r=>t(r==='v2'?'ui_ruleV2':r==='six'?'ui_rule6':'ui_rule8'), ruleSubLab=r=>t(r==='v2'?'ui_ruleV2Sub':r==='six'?'ui_rule6Sub':'ui_rule8Sub');
 let homeRule=ruleKey(store.get('mag_rule'));
 function curRules(){ try{ const g=document.getElementById('game'); if(S&&g&&!g.classList.contains('hidden')) return E.rulesOf(S); }catch(e){} return E.RULESETS[homeRule]; }
@@ -23,10 +23,8 @@ const SIXTXT=[['8 PV','6 PV'],['8 VP','6 VP'],['8 points de victoire','6 points 
  ['8 [infl]','6 [infl]'],['Coût : 8 influence','Coût : 6 influence'],['Cost: 8 influence','Cost: 6 influence'],['Costo: 8 influenza','Costo: 6 influenza'],['Coste: 8 de influencia','Coste: 6 de influencia'],
  ['3 PV pour le premier, 2 PV ensuite','2 PV pour le premier ; le deuxième prend 1 PV à 3 joueurs, 2 PV à 4 joueurs (aucun à 2 joueurs)'],['3 VP for the first, 2 VP afterwards','2 VP for the first; the second takes 1 VP with 3 players, 2 VP with 4 (none with 2 players)'],['3 PV per il primo, poi 2 PV','2 PV per il primo; il secondo prende 1 PV a 3 giocatori, 2 PV a 4 (nessuno a 2 giocatori)'],['3 PV para el primero, 2 PV después','2 PV para el primero; el segundo toma 1 PV con 3 jugadores, 2 PV con 4 (ninguno con 2 jugadores)'],
  ['(3 puis 2)','(2, puis 1 ou 2 selon le nombre de joueurs)'],['(3, then 2)','(2, then 1 or 2 depending on the number of players)'],['(3, poi 2)','(2, poi 1 o 2 a seconda del numero di giocatori)'],['(3 y luego 2)','(2, luego 1 o 2 según el número de jugadores)']];
-const V2TXT=[['3 [coin] + X','4 [coin] + X'],['6 [coin] + X','8 [coin] + X'],['6 [infl] + X','8 [infl] + X']];
 function ruleTxt(d){ const r=curRules(); if(r.goal!==6) return d; const keep8=r.rcost===8;
   for(const [a,b] of SIXTXT){ if(keep8&&/infl|influen/.test(a)) continue; if(d.indexOf(a)>=0) d=d.split(a).join(b); }
-  if(r.pcost===4) for(const [a,b] of V2TXT) if(d.indexOf(a)>=0) d=d.split(a).join(b);
   return d; }
 function tm(x){
   if(x==null) return ''; if(typeof x==='string'||typeof x==='number') return String(x);
@@ -247,7 +245,7 @@ function render(){
   const sel=selectableIds();
   const sc=$('#score'); sc.innerHTML='';
   S.players.forEach((pl,k)=>sc.appendChild(el('div',{class:'chip'+(S.pending&&S.pending.p===k?' active':'')},el('span',{class:'dot',style:'background:'+pl.color}),pl.name,el('span',{class:'vp'},E.vp(S,k)+' '+t('ui_vp')))));
-  $('#tinfo').textContent=(S.endTriggered?t('ui_last')+' · ':'')+t('ui_round',Math.max(1,Math.ceil(S.turnNo/S.players.length)))+' · '+E.rulesOf(S).goal+' '+t('ui_vp')+(S.ruleSet==='v2'?' · '+t('ui_ruleV2'):'')+(mode==='online'&&tableCode?' · '+t('ui_table',tableCode):'');
+  $('#tinfo').textContent=(S.endTriggered?t('ui_last')+' · ':'')+t('ui_round',Math.max(1,Math.ceil(S.turnNo/S.players.length)))+' · '+E.rulesOf(S).goal+' '+t('ui_vp')+(mode==='online'&&tableCode?' · '+t('ui_table',tableCode):'');
   // rangée
   const row=$('#row'); row.innerHTML='';
   row.appendChild(el('div',{class:'decks'},el('img',{src:'cards/back3.webp?v=9',alt:''}),el('div',{},t('ui_deckS',S.deck.length)),el('img',{src:'book/back.webp?v=9',alt:''}),el('div',{},t('ui_deckB',S.bookDeck.length))));
@@ -745,7 +743,7 @@ async function saveWeights(w,gen){
 }
 
 // =========== STATISTIQUES ===========
-let STATS=null, stFilter={src:'all',n:'all',rule:'all'}, stSort={}, STRESET=0, stCard={lvl:'all',type:'all',act:'all'};
+let STATS=null, stFilter={src:'all',n:'all',rule:'six'}, stSort={}, STRESET=0, stCard={lvl:'all',type:'all',act:'all'};
 async function loadStats(){
   const box=$('#stats');
   if(!STATS){
@@ -818,7 +816,6 @@ function renderStats(){
   box.appendChild(el('div',{class:'filters'},
     el('label',{},t('st_source'),sel('src',[['all',t('st_all')],['human',t('st_human')],['sim',t('st_sim')],['train',t('st_train')]],stFilter.src,v=>{stFilter.src=v;renderStats();})),
     el('label',{},t('st_players'),sel('n',[['all',t('st_any')],['2','2'],['3','3'],['4','4']],stFilter.n,v=>{stFilter.n=v;renderStats();})),
-    el('label',{},t('ui_rule'),sel('rule',[['all',t('st_all')],['classic',t('ui_rule8')],['six',t('ui_rule6')],['v2',t('ui_ruleV2')]],stFilter.rule,v=>{stFilter.rule=v;renderStats();})),
     el('span',{class:'muted',style:'color:#e9d7b0'},STATS.shared?t('st_shared'):t('st_localOnly')),
     el('span',{class:'spacer',style:'flex:1'}),
     el('button',{class:'small',onclick:async()=>{ try{ await navigator.clipboard.writeText(JSON.stringify(games)); alertBox(t('st_copied')); }catch(e){} }},t('st_copy')),
@@ -1028,7 +1025,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2612021020'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2612021045'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;

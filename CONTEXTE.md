@@ -91,7 +91,7 @@ Exemple de variante : `{"goal":6,"rcost":6,"tokBy":{"2":[2],"3":[2,1],"4":[2,1,1
 - Jetons Émérite (règle des 6) : 1 jeton de 2 PV à 2 joueurs ; 2 PV puis 1 PV à 3 joueurs ; 2 PV, 1 PV, 1 PV à 4 joueurs (depuis le 30/11/2026, avant 2/2). Matériel : 4 jetons de 2 PV et 8 de 1 PV.
 - Zone université : visuel du plateau personnel (tok/playerboard.webp) avec la tuile Recteur dans le cadre en haut à gauche (la carte Recteur à gauche du plateau, qui se décale alors vers la droite), les jetons Émérite dans les 4 cases de type, et les rangées Émérites / Professeurs / Étudiants alignées sur les chapeaux (CSS .pbwrap).
 
-## Version 2 (01/12/2026)
+## Version 2 (01/12/2026) — RETIRÉE le 02/12/2026 : seule la Version 1 (« six ») est jouable, plus de choix à l'accueil ni de filtre « règle » dans les stats (les stats ne montrent que les parties « six »). Ce qui suit est l'historique.
 - Choix « Version 1 / Version 2 » sur l'accueil (local, en ligne, simulations). RULESETS.v2 = règle des 6 avec pcost 4, ecost 8, rcost 8.
 - PCOST/ECOST sont désormais recopiés depuis s.rules dans syncRules (pcost/ecost), plus seulement par setVariant.
 - Textes : ruleTxt applique V2TXT (3→4, 6→8 pièces, 6→8 influence) quand pcost=4. Barre de partie : « · Version 2 ». Stats filtrables par v2.

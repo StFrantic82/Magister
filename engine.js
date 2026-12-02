@@ -605,7 +605,7 @@ let ECOST=6;   // coût en pièces de la promotion Professeur → Émérite (var
 function setECost(x){ ECOST=x||6; }
 // variantes de règles testables en simulation (valeurs officielles par défaut)
 const NO_RECT=[];   // tuiles Recteur retirées du jeu (ex. ['5a','5b']) ; vide = les 10 tuiles en jeu
-const RULESETS={classic:{goal:8,tok:[3,2],rcost:8,noRect:NO_RECT}, six:{goal:6,tok:[2,1],rcost:6,tokBy:{2:[2],3:[2,1],4:[2,1,1]},noRect:NO_RECT}, v2:{goal:6,tok:[2,1],rcost:8,pcost:4,ecost:8,tokBy:{2:[2],3:[2,1],4:[2,1,1]},noRect:NO_RECT}};   // v2 : règle des 6 avec coûts relevés (Professeur 4 pièces, Émérite 8 pièces, Recteur 8 influence)   // règle des 6 : un jeton de moins que de joueurs (2 · 2/1 · 2/2)   // règle d'origine / « règle des 6 »
+const RULESETS={classic:{goal:8,tok:[3,2],rcost:8,noRect:NO_RECT}, six:{goal:6,tok:[2,1],rcost:6,tokBy:{2:[2],3:[2,1],4:[2,1,1]},noRect:NO_RECT}};   // Version 1 (règle des 6) : jetons Émérites 2 · 2/1 · 2/1/1 ; « classic » = ancienne règle à 8 PV, gardée pour relire les vieilles parties
 const VAR={goal:8,tok:[3,2],maxObj:0,rcost:8,noRect:[]};   // règles de la partie en cours de calcul (recopiées depuis s.rules)
 let TESTVAR=null;
 function syncRules(s){ Object.assign(VAR,{goal:8,tok:[3,2],maxObj:0,rcost:8,pcost:3,ecost:6,noRect:[],tokBy:null,tokOff:0,tokMax:0},s&&s.rules||{}); PCOST=VAR.pcost||3; ECOST=VAR.ecost||6; }
