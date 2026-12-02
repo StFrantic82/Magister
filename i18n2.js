@@ -272,3 +272,7 @@ const B={fr:['Parcours ','complété'],en:['Journey ',''],it:['Viaggio ',''],es:
   L.es[k]=L.es[k].replace('Ruta '+X,'Ruta '+N.es[Y]); });
 L.fr.o_move='{1} (case {2} → {3})'; L.en.o_move='{1} (space {2} → {3})'; L.it.o_move='{1} (casella {2} → {3})'; L.es.o_move='{1} (casilla {2} → {3})';
 })();
+// 02/12/2026 : print and play à télécharger depuis l'accueil
+(function(){ const L=window.MAG_I18N;
+L.fr.ui_pnpPdf='Print and Play'; L.en.ui_pnpPdf='Print and Play'; L.it.ui_pnpPdf='Print and Play'; L.es.ui_pnpPdf='Print and Play';
+})();
