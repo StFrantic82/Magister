@@ -24,6 +24,8 @@ CACHE = {}
 
 def src(app_path):
     """Visuel le plus net disponible : fichier HD envoyé par l'auteur si on l'a retrouvé, sinon celui de l'app."""
+    if app_path.startswith('rect/5'):   # tuiles 5a/5b propres envoyées le 02/12/2026
+        return G + 'rect_' + app_path[5:7] + '_hd.png'
     m = MATCH.get(app_path)
     if m and m[0] < 30 and not app_path.startswith(('rect/5', 'tok/playerboard')):
         return U + m[1]
