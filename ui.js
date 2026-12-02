@@ -245,7 +245,7 @@ function render(){
   const sel=selectableIds();
   const sc=$('#score'); sc.innerHTML='';
   S.players.forEach((pl,k)=>sc.appendChild(el('div',{class:'chip'+(S.pending&&S.pending.p===k?' active':'')},el('span',{class:'dot',style:'background:'+pl.color}),pl.name,el('span',{class:'vp'},E.vp(S,k)+' '+t('ui_vp')))));
-  $('#tinfo').textContent=(S.endTriggered?t('ui_last')+' · ':'')+t('ui_round',Math.max(1,Math.ceil(S.turnNo/S.players.length)))+' · '+E.rulesOf(S).goal+' '+t('ui_vp')+(mode==='online'&&tableCode?' · '+t('ui_table',tableCode):'');
+  $('#tinfo').textContent=(S.endTriggered?t('ui_last')+' · ':'')+t('ui_round',Math.max(1,Math.ceil(S.turnNo/S.players.length)))+(mode==='online'&&tableCode?' · '+t('ui_table',tableCode):'');
   // rangée
   const row=$('#row'); row.innerHTML='';
   row.appendChild(el('div',{class:'decks'},el('img',{src:'cards/back3.webp?v=9',alt:''}),el('div',{},t('ui_deckS',S.deck.length)),el('img',{src:'book/back.webp?v=9',alt:''}),el('div',{},t('ui_deckB',S.bookDeck.length))));
@@ -1025,7 +1025,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2612021045'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2612021050'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;
