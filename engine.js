@@ -108,9 +108,12 @@ function bookOk(s,p,bid){
     case 'woa2': return woaList(pl,true).filter(w=>w===c.v).length>=2;
     case 'coins': return pl.coins>=c.v;
     case 'infl': return pl.infl>=c.v;
-    case 'jA': return pl.trav[0]>=12 && [1,2,3].every(l=>pl.profs.some(co=>CARD[co.id].lvl===l));
-    case 'jB': return pl.trav[1]>=12 && woaList(pl).length>=5;
-    case 'jC': return pl.trav[2]>=12 && D.TYPES.every(t=>ofT(pl.students,t));
+    case 'jA': return pl.trav[2]>=12   // Livre 16 : parcours de montagne (visuel du Livre)
+      && [1,2,3].every(l=>pl.profs.some(co=>CARD[co.id].lvl===l));
+    case 'jB': return pl.trav[0]>=12   // Livre 17 : parcours de mer
+      && woaList(pl).length>=5;
+    case 'jC': return pl.trav[1]>=12   // Livre 18 : parcours de plaine
+      && D.TYPES.every(t=>ofT(pl.students,t));
     case 'woa3': { const w=woaList(pl); return Object.values(w.reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{})).some(v=>v>=3); }
     case 'lvlN': return countLvl(pl,c.l)>=c.n;
     case 'stu': return pl.students.length>=c.v;

@@ -265,10 +265,10 @@ L.en.e_tr=a=>a[0]+' moves on the '+N.en[a[1]]+' journey';
 L.it.e_tr=a=>a[0]+' mov. sul viaggio '+N.it[a[1]];
 L.es.e_tr=a=>a[0]+' mov. en la ruta '+N.es[a[1]];
 const B={fr:['Parcours ','complété'],en:['Journey ',''],it:['Viaggio ',''],es:['Ruta ','']};
-[16,17,18].forEach((n,i)=>{ const k='B_'+n, X='ABC'[i];
-  L.fr[k]=L.fr[k].replace('Parcours '+X,'Parcours '+N.fr[X]);
-  L.en[k]=L.en[k].replace('Journey '+X,N.en[X][0].toUpperCase()+N.en[X].slice(1)+' journey');
-  L.it[k]=L.it[k].replace('Viaggio '+X,'Viaggio '+N.it[X]);
-  L.es[k]=L.es[k].replace('Ruta '+X,'Ruta '+N.es[X]); });
+[16,17,18].forEach((n,i)=>{ const k='B_'+n, X='ABC'[i], Y='CAB'[i];   // visuels : Livre 16 = montagne, 17 = mer, 18 = plaine
+  L.fr[k]=L.fr[k].replace('Parcours '+X,'Parcours '+N.fr[Y]);
+  L.en[k]=L.en[k].replace('Journey '+X,N.en[Y][0].toUpperCase()+N.en[Y].slice(1)+' journey');
+  L.it[k]=L.it[k].replace('Viaggio '+X,'Viaggio '+N.it[Y]);
+  L.es[k]=L.es[k].replace('Ruta '+X,'Ruta '+N.es[Y]); });
 L.fr.o_move='{1} (case {2} → {3})'; L.en.o_move='{1} (space {2} → {3})'; L.it.o_move='{1} (casella {2} → {3})'; L.es.o_move='{1} (casilla {2} → {3})';
 })();
