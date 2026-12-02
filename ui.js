@@ -262,20 +262,22 @@ function render(){
   const tr=$('#tracks'); tr.innerHTML='';
   const moveOpt={}; let mePl=null;
   if(S.pending&&S.pending.kind==='move'&&isMine(S.pending.p)){ mePl=S.players[S.pending.p]; S.pending.opts.forEach((o,k)=>{ if(o.tr!==undefined) moveOpt[o.tr]=k; }); }
+  // carte des voyages : visuel du plateau, positions des cases mesurées sur l'image (repère 950 × 370)
+  const JX=n=>((n===0?690:741.2+73.1*(n-1))-650)/950*100, JY=[98.5,219.5,327.6].map(y=>(y-30)/370*100);
+  const map=el('div',{class:'jmap'});
   S.tracks.forEach((cn,ti)=>{
-    const C=D.countries[cn];
-    const line=el('div',{class:'track'},el('div',{class:'lab'},el('img',{src:'tok/country_'+COUNTRY_IMG[cn]+'.webp?v=9',alt:''}),el('span',{},el('b',{},E.TR[ti]+' '),t('C_'+cn))));
+    const C=D.countries[cn], y=JY[ti];
+    map.appendChild(el('div',{class:'jlab',style:`left:${JX(0)}%;top:${y}%`},el('img',{src:'tok/country_'+COUNTRY_IMG[cn]+'.webp?v=9',alt:''}),el('b',{},E.TR[ti]),el('span',{},' '+t('C_'+cn))));
     for(let n=0;n<=12;n++){
-      const cy=C.cities.find(c=>c[0]===n);
-      const cell=el('div',{class:'cell'+(cy?' city':'')+(n===12?' finish':''),title:cy?t('CY_'+cy[1])+' ('+n+') — '+t('CE_'+cy[1]):t('ui_cell',n)});
-      if(moveOpt[ti]!==undefined && n===mePl.trav[ti]+1){ cell.classList.add('target'); const k=moveOpt[ti]; cell.addEventListener('click',ev=>{ ev.stopImmediatePropagation(); act(k); }); }
-      if(cy){ cell.style.backgroundImage='url(city/'+cy[1]+'.webp?v=9)'; cell.addEventListener('click',()=>zoomImg('city/'+cy[1]+'.webp?v=9',t('CY_'+cy[1])+' ('+n+')',t('CE_'+cy[1]))); }
-      else cell.appendChild(el('span',{class:'n'},n||'⚑'));
-      const tv=el('div',{class:'travs'}); S.players.forEach(pl=>{ if(pl.trav[ti]===n) tv.appendChild(el('span',{class:'horse',title:pl.name},el('i',{style:'background:'+pl.color}))); });
-      cell.appendChild(tv); line.appendChild(cell);
+      const cy=C.cities.find(c=>c[0]===n), pos=`left:${JX(n)}%;top:${y}%`;
+      if(cy){ const c=el('div',{class:'jcity cell city',style:pos+`;background-image:url(city/${cy[1]}.webp?v=9)`,title:t('CY_'+cy[1])+' ('+n+') — '+t('CE_'+cy[1])});
+        c.addEventListener('click',()=>zoomImg('city/'+cy[1]+'.webp?v=9',t('CY_'+cy[1])+' ('+n+')',t('CE_'+cy[1]))); map.appendChild(c); }
+      if(moveOpt[ti]!==undefined && n===mePl.trav[ti]+1){ const k=moveOpt[ti]; const d=el('div',{class:'jdot target',style:pos,title:t('ui_cell',n)}); d.addEventListener('click',ev=>{ ev.stopImmediatePropagation(); act(k); }); map.appendChild(d); }
+      const here=S.players.filter(pl=>pl.trav[ti]===n);
+      if(here.length){ const tv=el('div',{class:'jtravs',style:pos}); here.forEach(pl=>tv.appendChild(el('span',{class:'horse',title:pl.name},el('i',{style:'background:'+pl.color})))); map.appendChild(tv); }
     }
-    tr.appendChild(line);
   });
+  tr.appendChild(map);
   // recteurs
   const rs=$('#rslots'); rs.innerHTML='';
   ['N','R','A','M'].forEach(ty=>{
@@ -398,7 +400,7 @@ function renderDecide(){
   }
   d.appendChild(el('div',{class:'q'},tm(pd.prompt),canUndo()?el('button',{class:'small undo',onclick:undo},'↶ '+t('ui_undo')):null));
   const opts=el('div',{class:'opts'});
-  if(pd.kind==='move'){ d.appendChild(el('div',{class:'hint'},'👉 '+t('ui_clickTrack'))); const tb=document.querySelector('.cell.target'); if(tb) tb.scrollIntoView({block:'nearest',behavior:'smooth'}); return; }
+  if(pd.kind==='move'){ d.appendChild(el('div',{class:'hint'},'👉 '+t('ui_clickTrack'))); const tb=document.querySelector('.jdot.target,.cell.target'); if(tb) tb.scrollIntoView({block:'nearest',behavior:'smooth'}); return; }
   const THUMB={pair:1,place:1,lisboa:1,take:1,fes:1,meknes:1,elim:1,sale:1,freePromo:1,reorg:1};
   const hideBooks=true, nH=S.players[pd.p].hand.length;
   if(pd.kind==='end'&&nH>3) d.appendChild(el('div',{class:'hint bkwarn'},icon('book',22,'margin-right:6px'),t('ui_tooManyBooks',nH)));
@@ -1026,7 +1028,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2612011600'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2612020900'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;

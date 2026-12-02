@@ -286,6 +286,17 @@ button.small{padding:3px 10px;font-size:14px}
 .code{font-family:monospace;font-size:22px;letter-spacing:3px;background:#fffaf0;border:1px dashed var(--deep);padding:2px 10px;border-radius:6px}
 .note{background:#fff4d6;border-left:4px solid var(--gold);padding:6px 10px;border-radius:4px;font-size:14px}
 .travelp{position:relative;isolation:isolate}
+.jmap{position:relative;width:100%;aspect-ratio:950/370;background:url(tok/journeymap.webp?v=1) center/100% 100% no-repeat;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(90,60,20,.25)}
+.jmap>*{position:absolute;transform:translate(-50%,-50%)}
+.jmap .jcity{width:6.6%;height:auto;aspect-ratio:214/300;min-height:0;border-radius:4px;background-size:cover;background-position:center;border:none;box-shadow:0 1px 3px rgba(0,0,0,.45);cursor:zoom-in;display:block}
+.jmap .jlab{display:flex;align-items:center;gap:3px;transform:translate(-30%,0);margin-top:3.4%;font-size:clamp(9px,1.25vw,13px);white-space:nowrap;background:rgba(246,234,206,.85);padding:0 5px;border-radius:6px;line-height:1.35;pointer-events:none}
+.jmap .jlab img{height:1.6em;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.jmap .jtravs{transform:translate(-50%,-100%);display:flex;flex-wrap:wrap;justify-content:center;width:7.5%;z-index:3;pointer-events:none}
+.jmap .jtravs .horse{width:clamp(14px,2.3vw,24px);height:clamp(13px,2.2vw,23px)}
+.jmap .jdot{width:3.4%;aspect-ratio:1;border-radius:50%;z-index:4;cursor:pointer;outline:3px solid #f6d98c;box-shadow:0 0 0 4px #000,0 0 14px #f6d98c;background:rgba(246,217,140,.25);animation:pulse 1.2s ease-in-out infinite}
+.travelp::before{display:none}
+@media(max-width:700px){.jmap .jlab span{display:none}.jmap .jlab{font-size:9px;transform:translate(-50%,0)}}
+
 .travelp::before{content:"";position:absolute;inset:0;background:url(tok/map.webp?v=9) center/cover no-repeat;opacity:.22;border-radius:inherit;z-index:-1;pointer-events:none}
 .travelp .cell{background-color:rgba(239,225,191,.62)}
 .travelp::before{opacity:.32}
@@ -444,12 +455,12 @@ button.small{padding:3px 10px;font-size:14px}
 <div id="decide" class="hidden"></div>
 <div id="zoom" class="hidden"></div>
 
-<script src="data.js?v=2612011600"></script>
-<script src="i18n.js?v=2612011600"></script>
-<script src="i18n2.js?v=2612011600"></script>
-<script src="engine.js?v=2612011600"></script>
-<script src="firebase-config.js?v=2612011600"></script>
-<script src="net-firebase.js?v=2612011600"></script>
-<script src="ui.js?v=2612011600"></script>
+<script src="data.js?v=2612020900"></script>
+<script src="i18n.js?v=2612020900"></script>
+<script src="i18n2.js?v=2612020900"></script>
+<script src="engine.js?v=2612020900"></script>
+<script src="firebase-config.js?v=2612020900"></script>
+<script src="net-firebase.js?v=2612020900"></script>
+<script src="ui.js?v=2612020900"></script>
 </body>
 </html>
