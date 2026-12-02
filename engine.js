@@ -299,9 +299,9 @@ function step(s,t){
     const list=pl.profs.filter(co=>CARD[co.id].trig.includes(t.type)).map(co=>co.id);
     log(s,M('log_activate',pn(s,p),TY(t.type),list.map(cn).join(', ')));
     for(let k=list.length-1;k>=0;k--) pushSeq(s,p,CARD[list[k]].A);
-    if(hasRect(pl,'5b')) pushSeq(s,p,CARD[pl.rector.card.id].A);   // Recteur 5b (Chaire d'honneur) : le Recteur s'active à chaque Activation, quel que soit le type
+    if(hasRect(pl,'5a')) pushSeq(s,p,CARD[pl.rector.card.id].A);   // Recteur 5a (Chaire d'honneur) : le Recteur s'active à chaque Activation, quel que soit le type
     pushSeq(s,p,D.BOARD[t.type]);
-    if(hasRect(pl,'5a')) pushSeq(s,p,D.BOARD[t.type]);   // Recteur 5a (Fondateur) : la capacité du plateau s'active 2 fois
+    if(hasRect(pl,'5b')) pushSeq(s,p,D.BOARD[t.type]);   // Recteur 5b (Fondateur) : la capacité du plateau s'active 2 fois
     return; }
   case 'refill': refill(s); return;
   case 'discardFor':
@@ -591,7 +591,7 @@ function evalState(s,p){
   if(pl.rector){ v+=W.rector;
     // pouvoir permanent du Recteur : sa valeur dépend des tours restants
     const left=Math.max(1,11.5-s.turnNo/s.players.length), unit=(W.coin+W.infl)/2;
-    const perTurn={'1a':0.8,'1b':1.3,'2a':0.7,'2b':0.5,'3a':0.7,'3b':0.4,'4a':0.8,'4b':1.3,'5a':0.6,'5b':1.0}[pl.rector.tile]||0;
+    const perTurn={'1a':0.8,'1b':1.3,'2a':0.7,'2b':0.5,'3a':0.7,'3b':0.4,'4a':0.8,'4b':1.3,'5a':1.0,'5b':0.6}[pl.rector.tile]||0;
     v+=(W.rpow===undefined?1:W.rpow)*perTurn*left*unit + (pl.rector.tile==='3b'?3:0);
   }
   // progression vers le Recteur : influence épargnée si un Professeur peut y prétendre
@@ -637,7 +637,7 @@ function evalFeat(s,p){
   f.woa=woaList(pl).length;
   const left=Math.max(1,11.5-s.turnNo/n);
   f.rector=pl.rector?1:0;
-  f.rpow=pl.rector?({'1a':0.8,'1b':1.3,'2a':0.7,'2b':0.5,'3a':0.7,'3b':0.4,'4a':0.8,'4b':1.3,'5a':0.6,'5b':1.0}[pl.rector.tile]||0)*left:0;
+  f.rpow=pl.rector?({'1a':0.8,'1b':1.3,'2a':0.7,'2b':0.5,'3a':0.7,'3b':0.4,'4a':0.8,'4b':1.3,'5a':1.0,'5b':0.6}[pl.rector.tile]||0)*left:0;
   f.r3b=pl.rector&&pl.rector.tile==='3b'?1:0;
   const rcan=!pl.rector && pl.profs.some(c=>s.rectSlots[CARD[c.id].type]);
   f.rprog=rcan?Math.min(pl.infl,VAR.rcost):0; f.eprog=pl.profs.length?Math.min(pl.coins,ECOST):0;

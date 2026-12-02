@@ -133,8 +133,8 @@ const rectors=[
  {id:'3b',txt:'Compte comme un personnage supplémentaire du type et du niveau de ton choix'},
  {id:'4a',txt:'Promotion : coût en pièces réduit de 2'},
  {id:'4b',txt:'Embauche : coût en influence réduit de 2'},
- {id:'5a',txt:'La capacité imprimée sur ton plateau s\'active 2 fois'},
- {id:'5b',txt:'Ton Recteur s\'active à chaque Activation, quel que soit le type demandé'},
+ {id:'5b',txt:'La capacité imprimée sur ton plateau s\'active 2 fois'},
+ {id:'5a',txt:'Ton Recteur s\'active à chaque Activation, quel que soit le type demandé'},
 ];
 const objectives={
  A1:'1 Livre joué + 2 personnages de chaque type', A2:'6 personnages du même type',

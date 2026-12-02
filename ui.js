@@ -281,7 +281,7 @@ function render(){
   ['N','R','A','M'].forEach(ty=>{
     const id=S.rectSlots[ty]; const owner=S.players.find(pl=>pl.rector&&pl.rector.type===ty);
     const box=el('div',{class:'tslot t-'+ty});
-    if(id){ const im=el('img',{src:'rect/'+id+'.webp?v=10',alt:''}); im.onclick=()=>zoomImg('rect/'+id+'.webp?v=10',t('ui_rectorOf',TN(ty)),t('ui_rectCost',t('R_'+id))); box.appendChild(im); }
+    if(id){ const im=el('img',{src:'rect/'+id+'.webp?v=11',alt:''}); im.onclick=()=>zoomImg('rect/'+id+'.webp?v=11',t('ui_rectorOf',TN(ty)),t('ui_rectCost',t('R_'+id))); box.appendChild(im); }
     else box.appendChild(el('img',{src:'rect/back.webp?v=9',alt:''}));
         box.appendChild(el('div',{},el('b',{},icon('t_'+ty,22,'margin-right:5px;width:22px;cursor:default'),TN(ty)),el('br'),id?t('R_'+id):t('ui_takenBy',owner?owner.name:'?')));
     rs.appendChild(box);
@@ -338,7 +338,7 @@ function renderTabs(sel){
   const pb=el('div',{class:'pboard'});
   const rs=el('div',{class:'pb-rect'}), rc=el('div',{class:'pb-rcard'});
   if(pl.rector){ const ci=cardImg(pl.rector.card.id); if(sel.has(pl.rector.card.id)) ci.classList.add('sel'); rc.appendChild(el('div',{class:'ucard'},ci)); rc.appendChild(el('div',{class:'rl2'},t('ui_rRector')));
-    const ri=el('img',{src:'rect/'+pl.rector.tile+'.webp?v=10',title:t('ui_rector')+' : '+t('R_'+pl.rector.tile),class:'pb-rtile'}); ri.onclick=()=>zoomImg('rect/'+pl.rector.tile+'.webp?v=10',t('ui_rRector'),t('R_'+pl.rector.tile)); rs.appendChild(ri); }
+    const ri=el('img',{src:'rect/'+pl.rector.tile+'.webp?v=11',title:t('ui_rector')+' : '+t('R_'+pl.rector.tile),class:'pb-rtile'}); ri.onclick=()=>zoomImg('rect/'+pl.rector.tile+'.webp?v=11',t('ui_rRector'),t('R_'+pl.rector.tile)); rs.appendChild(ri); }
   pb.appendChild(rs);
   ['A','M','N','R'].forEach(ty=>{ const v=pl.emTok[ty]; const sl=el('div',{class:'pb-em pb-em-'+ty,title:TN(ty)}); if(v!==undefined) sl.appendChild(el('img',{src:'tok/vp'+v+'.webp?v=9',alt:v+' '+t('ui_vp'),title:t('ui_vpEm',v,TN(ty))})); pb.appendChild(sl); });
   const rowAt=(cls,label,arr)=>{ const r=rowEl(label,arr,null,null); r.classList.add('pb-row',cls); return r; };
@@ -995,7 +995,7 @@ function renderStats(){
       {h:t('st_played'),num:1,f:r=>r.n,r:r=>barCell(r.n,Math.max(...Object.values(bs).map(x=>x.n)),String(r.n))},
       {h:t('st_playedWin'),num:1,f:r=>r.n?r.w/r.n:-1,r:r=>el('span',{},pct(r.w,r.n))}],Object.values(bs),'books')),
     el('div',{class:'pcard'},el('h3',{},t('st_rectors')),sortable([
-      {h:t('st_rector'),f:r=>t('R_'+r.id),r:r=>{ const im=el('img',{class:'th',src:'rect/'+r.id+'.webp?v=10'}); im.onclick=()=>zoomImg('rect/'+r.id+'.webp?v=10',t('ui_rRector'),t('R_'+r.id)); return el('span',{},im,t('R_'+r.id)); }},
+      {h:t('st_rector'),f:r=>t('R_'+r.id),r:r=>{ const im=el('img',{class:'th',src:'rect/'+r.id+'.webp?v=11'}); im.onclick=()=>zoomImg('rect/'+r.id+'.webp?v=11',t('ui_rRector'),t('R_'+r.id)); return el('span',{},im,t('R_'+r.id)); }},
       {h:t('st_taken'),num:1,f:r=>r.app?r.n/r.app:-1,r:r=>el('span',{},pct(r.n,r.app))},
       {h:t('st_takenWin'),num:1,f:r=>r.n?r.w/r.n:-1,r:r=>el('span',{},pct(r.w,r.n))}],Object.values(rs),'rects'))));
   // objectifs + pays + villes
@@ -1025,7 +1025,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2612021440'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2612021445'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;
