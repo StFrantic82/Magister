@@ -320,7 +320,7 @@ function renderTabs(sel){
   u.appendChild(el('div',{class:'res'},
     el('span',{title:t('ui_coins')},el('span',{class:'coin'},pl.coins)), el('span',{title:t('ui_infl')},el('span',{class:'seal'},pl.infl)),
     el('span',{},icon('laurel',20,'margin-right:4px'),E.vp(S,tab)+' '+t('ui_vp')+(vpB.length?' ('+vpB.join(', ')+')':'')),
-    el('span',{},icon('trav',20,'margin-right:4px'),pl.trav.map((x,i)=>E.TR[i]+':'+x).join(' ')+' · '+pl.cities+' '+t('ui_cities')),
+    el('span',{},...pl.trav.map((x,i)=>el('span',{style:'white-space:nowrap;margin-right:6px',title:t('C_'+S.tracks[i])},icon('jr_'+E.TR[i],20,'margin-right:2px'),x)),' · '+pl.cities+' '+t('ui_cities')),
     (()=>{ const all=[].concat(pl.students,pl.profs,pl.emer,pl.rector?[pl.rector.card]:[]), n={}; all.forEach(co=>{ const ty=CARD[co.id].type; n[ty]=(n[ty]||0)+1; });
       return el('span',{class:'tys'},D.TYPES.map(ty=>el('span',{title:TN(ty),style:'margin-right:8px;white-space:nowrap'+(n[ty]?'':';opacity:.4')},icon('t_'+ty,20,'margin-right:2px;width:20px'),String(n[ty]||0)))); })(),
     (()=>{ const all=[].concat(pl.students,pl.profs,pl.emer,pl.rector?[pl.rector.card]:[]), n=[0,0,0,0]; all.forEach(co=>n[CARD[co.id].lvl]++);
@@ -1028,7 +1028,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2612020940'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2612021020'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;

@@ -257,3 +257,18 @@ A('en',{ui_rule:'Game version',ui_rule6:'Version 1',ui_ruleV2:'Version 2',ui_rul
 A('it',{ui_rule:'Versione del gioco',ui_rule6:'Versione 1',ui_ruleV2:'Versione 2',ui_rule6Sub:'Professore 3 monete · Emerito 6 monete · Rettore 6 influenza · fine a 6 PV',ui_ruleV2Sub:'Costi aumentati: Professore 4 monete · Emerito 8 monete · Rettore 8 influenza · fine a 6 PV'});
 A('es',{ui_rule:'Versión del juego',ui_rule6:'Versión 1',ui_ruleV2:'Versión 2',ui_rule6Sub:'Profesor 3 monedas · Emérito 6 monedas · Rector 6 de influencia · final a 6 PV',ui_ruleV2Sub:'Costes aumentados: Profesor 4 monedas · Emérito 8 monedas · Rector 8 de influencia · final a 6 PV'});
 })();
+// 02/12/2026 : plus de lettres A/B/C pour les parcours : on nomme le terrain du visuel de départ (A mer, B plaine, C montagne)
+(function(){ const L=window.MAG_I18N;
+const N={fr:{A:'de mer',B:'de plaine',C:'de montagne'},en:{A:'sea',B:'plain',C:'mountain'},it:{A:'di mare',B:'di pianura',C:'di montagna'},es:{A:'de mar',B:'de llanura',C:'de montaña'}};
+L.fr.e_tr=a=>a[0]+' dépl. sur le parcours '+N.fr[a[1]];
+L.en.e_tr=a=>a[0]+' moves on the '+N.en[a[1]]+' journey';
+L.it.e_tr=a=>a[0]+' mov. sul viaggio '+N.it[a[1]];
+L.es.e_tr=a=>a[0]+' mov. en la ruta '+N.es[a[1]];
+const B={fr:['Parcours ','complété'],en:['Journey ',''],it:['Viaggio ',''],es:['Ruta ','']};
+[16,17,18].forEach((n,i)=>{ const k='B_'+n, X='ABC'[i];
+  L.fr[k]=L.fr[k].replace('Parcours '+X,'Parcours '+N.fr[X]);
+  L.en[k]=L.en[k].replace('Journey '+X,N.en[X][0].toUpperCase()+N.en[X].slice(1)+' journey');
+  L.it[k]=L.it[k].replace('Viaggio '+X,'Viaggio '+N.it[X]);
+  L.es[k]=L.es[k].replace('Ruta '+X,'Ruta '+N.es[X]); });
+L.fr.o_move='{1} (case {2} → {3})'; L.en.o_move='{1} (space {2} → {3})'; L.it.o_move='{1} (casella {2} → {3})'; L.es.o_move='{1} (casilla {2} → {3})';
+})();
