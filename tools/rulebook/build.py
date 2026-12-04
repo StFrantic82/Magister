@@ -195,6 +195,7 @@ h2(t(174))
 ALL = {j[0]: j for j in J + JG}
 for c in ['byz', 'ger', 'eng', 'fra', 'ita', 'mor', 'por', 'slk', 'spa']: add(journey(*ALL[c]))
 
+brk()
 h2(t(240))
 def row(title, pairs):
     return f'<div class="icr"><div class="ich">{esc(title)}</div><div class="icl">' + ''.join(f'<span class="ici">{a}<span>{esc(b.strip())}</span></span>' for a, b in pairs) + '</div></div>'

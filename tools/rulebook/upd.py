@@ -107,3 +107,13 @@ def apply(i, lang, s):
 
 def new(key, lang):
     return NEW[key][L4.index(lang)]
+
+# 04/12/2026 : effets particuliers alignés sur la nouvelle iconographie des cartes
+FULL[281] = (" Hire any one of the first 4 Characters of the row without spending Influence. Apply its top and bottom banners as usual.",
+             " Recrutez l’un des 4 premiers Personnages de la rangée sans dépenser d’Influence. Appliquez ses bannières supérieure et inférieure comme d’habitude.",
+             " Assumi uno qualsiasi dei primi 4 Personaggi della riga, senza spendere Influenza. Applica come al solito i suoi nastri superiore e inferiore.",
+             " Recluta a cualquiera de los 4 primeros Personajes de la fila sin gastar Influencia. Aplica como de costumbre sus bandas superior e inferior.")
+FULL[286] = (" Move each of your Travelers 2 spaces, on the journey shown by its landscape (sea, plain or mountain, as at the start of each track).",
+             " Déplacez chacun de vos Voyageurs de 2 cases, sur le parcours indiqué par son paysage (mer, plaine ou montagne, comme au départ de chaque piste).",
+             " Muovi ciascuno dei tuoi Viaggiatori di 2 caselle, sul percorso indicato dal suo paesaggio (mare, pianura o montagna, come all’inizio di ogni percorso).",
+             " Mueve cada uno de tus Viajeros 2 casillas, en el recorrido que indica su paisaje (mar, llanura o montaña, como al inicio de cada recorrido).")
