@@ -35,6 +35,60 @@ def ico(name, cls='ico'):
 def img(path, cls='', style=''):
     return f'<img class="{cls}" src="{M}{path}" style="{style}">'
 
+def ic2(name, cls='ico'):
+    return f'<img class="{cls}" src="ic2/{name}.png">'
+ICT = {
+ 'fr': {
+  'trav': "Voyage sur un parcours précis (mer, plaine ou montagne) : ces déplacements ne peuvent être utilisés que par votre Voyageur de ce parcours.",
+  'per': "« Pour chaque » : gagnez ce qui est indiqué en haut pour chaque carte de votre université portant le symbole du dessous (type, niveau ou œuvre d’art), y compris celle-ci.",
+  'h_low': "Bannière inférieure",
+  'cap': "Activation : activez tous vos Professeurs dont le ruban correspond au type indiqué sous la toque.",
+  'cap_any': "Activation au choix : choisissez le type à activer.",
+  'promo_low': "Promotion : vous pouvez promouvoir l’une de vos cartes en payant son coût. Sans bannière inférieure, le Personnage ne donne ni Activation ni Promotion.",
+  'ribbons': "Rubans du parchemin : la capacité de ce Professeur se déclenche lorsque vous activez l’un des types indiqués.",
+  'hire': "Recrutez gratuitement (sans dépenser d’influence) l’un des Personnages aux positions indiquées de la rangée (1° = le premier). Appliquez ses bannières comme d’habitude.",
+  'pfree': "Promotion gratuite : promouvez sans payer votre 1er Étudiant (capuche) ou votre 1er Professeur (toque). Sans « 1° », choisissez l’Étudiant à promouvoir.",
+  'elim': "Défaussez un autre de vos Étudiants (déjà dans votre université) pour obtenir l’effet indiqué sous la flèche.",
+ },
+ 'en': {
+  'trav': "Travel on a specific journey (sea, plain or mountain): these moves can only be used by your Traveler on that journey.",
+  'per': "“For each”: gain what is shown on top for each card in your university bearing the symbol below (type, level or Work of Art), including this one.",
+  'h_low': "Bottom banner",
+  'cap': "Activation: activate all your Professors whose ribbon matches the type shown under the cap.",
+  'cap_any': "Activation of your choice: choose the type to activate.",
+  'promo_low': "Promotion: you may promote one of your cards by paying its cost. With no bottom banner, the Character gives neither Activation nor Promotion.",
+  'ribbons': "Parchment ribbons: this Professor’s ability triggers when you activate one of the types shown.",
+  'hire': "Hire for free (without spending Influence) one of the Characters at the positions shown in the row (1° = the first one). Apply its banners as usual.",
+  'pfree': "Free promotion: promote at no cost your 1st Student (hood) or your 1st Professor (cap). Without “1°”, choose the Student to promote.",
+  'elim': "Discard another of your Students (already in your university) to gain the effect shown below the arrow.",
+ },
+ 'it': {
+  'trav': "Viaggio su un percorso preciso (mare, pianura o montagna): questi spostamenti possono essere usati solo dal tuo Viaggiatore su quel percorso.",
+  'per': "«Per ogni»: ottieni ciò che è indicato in alto per ogni carta della tua università con il simbolo sottostante (tipo, livello od opera d’arte), compresa questa.",
+  'h_low': "Nastro inferiore",
+  'cap': "Attivazione: attiva tutti i tuoi Professori il cui nastrino corrisponde al tipo indicato sotto il tocco.",
+  'cap_any': "Attivazione a scelta: scegli il tipo da attivare.",
+  'promo_low': "Promozione: puoi promuovere una delle tue carte pagandone il costo. Senza nastro inferiore, il Personaggio non dà né Attivazione né Promozione.",
+  'ribbons': "Nastrini della pergamena: l’abilità di questo Professore si attiva quando attivi uno dei tipi indicati.",
+  'hire': "Recluta gratuitamente (senza spendere influenza) uno dei Personaggi nelle posizioni indicate della fila (1° = il primo). Applica i suoi nastri come al solito.",
+  'pfree': "Promozione gratuita: promuovi senza pagare il tuo 1° Studente (cappuccio) o il tuo 1° Professore (tocco). Senza «1°», scegli lo Studente da promuovere.",
+  'elim': "Scarta un altro dei tuoi Studenti (già nella tua università) per ottenere l’effetto indicato sotto la freccia.",
+ },
+ 'es': {
+  'trav': "Viaje por un recorrido concreto (mar, llanura o montaña): estos movimientos solo puede usarlos tu Viajero de ese recorrido.",
+  'per': "«Por cada»: gana lo indicado arriba por cada carta de tu universidad con el símbolo de abajo (tipo, nivel u obra de arte), incluida esta.",
+  'h_low': "Banda inferior",
+  'cap': "Activación: activa todos tus Profesores cuya cinta coincida con el tipo indicado bajo el birrete.",
+  'cap_any': "Activación a elegir: elige el tipo que quieres activar.",
+  'promo_low': "Promoción: puedes ascender una de tus cartas pagando su coste. Sin banda inferior, el Personaje no da ni Activación ni Promoción.",
+  'ribbons': "Cintas del pergamino: la habilidad de este Profesor se activa cuando activas uno de los tipos indicados.",
+  'hire': "Recluta gratis (sin gastar influencia) uno de los Personajes de las posiciones indicadas de la fila (1° = el primero). Aplica sus bandas como de costumbre.",
+  'pfree': "Promoción gratuita: asciende sin pagar a tu 1.er Estudiante (capucha) o a tu 1.er Profesor (birrete). Sin «1°», elige el Estudiante que asciendes.",
+  'elim': "Descarta otro de tus Estudiantes (ya en tu universidad) para obtener el efecto indicado bajo la flecha.",
+ },
+}
+IC = ICT[LANG]
+
 NO_RECT = []  # Rector tiles removed from the game (keep in step with engine.js)
 TYPES = ''.join(ico('t_' + k) for k in 'ANRM')
 L = {
@@ -207,11 +261,19 @@ add(row(t(241), [(ico('t_A'), t(242)), (ico('t_M'), t(243)), (ico('t_N'), t(244)
 add(row(t(247), [(lvl(1), t(248)), (lvl(2), t(249)), (lvl(3), t(250))]))
 add(row(t(251), [(ico('stu'), t(252)), (ico('prof'), t(253)), (ico('emer'), t(254)), (ico('rect'), t(255))]))
 add(row(t(256), [(ico('coin'), t(257)), (ico('infl'), t(258))]))
-add(f'<div class="icw">{ico("coin")}/{ico("infl")}<span>{esc(t(259).strip())}</span></div>')
+add(f'<div class="icw">{ic2("choice")}<span>{esc(t(259).strip())}</span></div>')
 add(f'<div class="icw">{ico("trav")}<span>{esc(t(260).strip())}</span></div>')
+add(f'<div class="icw"><span class="icg">{ico("trav_a")}{ico("trav_b")}{ico("trav_c")}</span><span>{esc(IC["trav"])}</span></div>')
+add(f'<div class="icw">{ic2("per","ico big")}<span>{esc(IC["per"])}</span></div>')
+add(f'<div class="icr"><div class="ich">{esc(IC["h_low"])}</div></div>')
+add(f'<div class="icw"><span class="icg">{"".join(ic2("cap_"+k) for k in "AMNR")}</span><span>{esc(IC["cap"])}</span></div>')
+add(f'<div class="icw">{ic2("cap_any")}<span>{esc(IC["cap_any"])}</span></div>')
+add(f'<div class="icw">{ico("promo")}<span>{esc(IC["promo_low"])}</span></div>')
+add(f'<div class="icw">{ic2("ribbons","ico wide")}<span>{esc(IC["ribbons"])}</span></div>')
 h3o = t(261)
 add(f'<div class="icr"><div class="ich">{esc(h3o)}</div></div>')
-for a, b in [(ico('promo'), t(262)), (ico('reorg'), t(263)), (ico('book'), t(264)), (ico('letter'), t(265))]:
+for a, b in [(ico('promo'), t(262)), (ico('reorg'), t(263)), (ico('book'), t(264)), (ico('letter'), t(265)),
+             (ic2('hire2', 'ico big'), IC['hire']), (ic2('pfree', 'ico big'), IC['pfree']), (ic2('elim', 'ico big'), IC['elim'])]:
     add(f'<div class="icw">{a}<span>{esc(b.strip())}</span></div>')
 add(row(t(266), [(ico('w_ARC'), t(267)), (ico('w_MUS'), t(268)), (ico('w_PAI'), t(269)), (ico('w_SCU'), t(270)), (ico('w_THE'), t(271))]))
 h2(t(272))

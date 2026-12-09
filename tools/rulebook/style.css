@@ -130,3 +130,10 @@ ol.steps ul.s7 li{counter-increment:none;padding-left:0;list-style:disc;min-heig
 ol.steps ul.s7 li::before{content:none;display:none}
 .comp{grid-template-columns:repeat(7,1fr)}
 .comp .pics img:not(:only-child){max-width:46%;height:auto;object-fit:contain}
+
+.icw .ico.big{height:12mm}
+.icw .ico.wide{height:9mm}
+.icg{display:inline-flex;gap:1mm;flex:none}
+.icw>span.icg{flex:none;display:inline-flex;gap:1mm}
+.icw>img.ico{flex:none}
+.icw .ico.big{height:13mm;width:auto;margin:.6mm 0}
