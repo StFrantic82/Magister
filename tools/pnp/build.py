@@ -187,7 +187,7 @@ def cover(doc):
         ('Cardo', 'Repères de coupe : traits en marge pour les cartes, pointillés autour des tuiles et jetons.'),
         ('Cardo', 'Plateau principal : 4 feuilles à assembler (pointillés rouges = recouvrement). Plateaux joueur : imprimer la page 2 fois.'),
         ('CardoB', 'Contenu'),
-        ('Cardo', '1 plateau principal · 4 plateaux joueur · 80 cartes Personnage (16 de départ, 16 de niveau 2, 48 de niveau 3)'),
+        ('Cardo', '1 plateau principal · 4 plateaux joueur · 80 cartes Personnage (16 de départ, 16 de niveau 1, 48 de niveau 2)'),
         ('Cardo', '24 cartes Livre · 10 tuiles Recteur · 4 tuiles Objectif Émérite (recto-verso) · 9 tuiles Voyage · 24 tuiles Ville'),
         ('Cardo', '10 jetons Lettre · 12 jetons PV Émérite (4 × 2 PV, 8 × 1 PV) · 4 jetons Bologne · 4 jetons Constantinople'),
         ('Cardo', '12 Voyageurs (3 par joueur) · 40 jetons Pièce et 40 jetons Influence (valeur 1).'),
@@ -222,9 +222,9 @@ def main(out):
     # Cartes Personnage : 8 par page A4 paysage, groupées par niveau ; dos à part (1 page par niveau)
     DECK2 = [17, 18, 19, 20, 33, 34, 35, 36, 49, 50, 51, 52, 65, 66, 67, 68]
     lv1 = list(range(1, 17)); lv2 = DECK2; lv3 = [i for i in range(17, 81) if i not in DECK2]
-    for name, ids in [('niveau 1 (Personnages de départ)', lv1), ('niveau 2', lv2), ('niveau 3', lv3)]:
+    for name, ids in [('niveau 0 (Personnages de départ)', lv1), ('niveau 1', lv2), ('niveau 2', lv3)]:
         sheet_pages(doc, [src(f'cards/{i}.webp') for i in ids], 54, 80, f'Cartes Personnage — {name}', f'{len(ids)} cartes · 54 × 80 mm')
-    for k, name in [('1', 'niveau 1'), ('2', 'niveau 2'), ('3', 'niveau 3')]:
+    for k, name in [('1', 'niveau 0'), ('2', 'niveau 1'), ('3', 'niveau 2')]:
         sheet_pages(doc, [M + f'cards/back{k}.webp'] * 8, 54, 80, f'Dos des cartes Personnage — {name}', 'imprimer autant de fois que nécessaire (8 dos par page)')
     # Livres
     books = [(src(f'book/{i}.webp'), M + 'book/back.webp') for i in range(1, 25)]

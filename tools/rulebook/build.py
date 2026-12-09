@@ -16,7 +16,11 @@ def t0(i):
     if LANG == 'fr': return fr_tr.F[i]
     v = tr.T[i]
     return v[0] if LANG == 'it' else v[1]
-def t(i): return upd.apply(i, LANG, t0(i))
+DECK_LV = {8, 9, 10, 30, 31, 43}  # paquets de Personnages : niveaux 1/2/3 renommés 0/1/2
+def t(i):
+    v = upd.apply(i, LANG, t0(i))
+    if i in DECK_LV: v = re.sub(r'(?i)\b(level|niveau|livello|nivel) ([123])\b', lambda m: m.group(1) + ' ' + str(int(m.group(2)) - 1), v)
+    return v
 def nw(k): return upd.new(k, LANG)
 
 def tt(*idx):
