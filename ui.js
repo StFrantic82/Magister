@@ -53,7 +53,7 @@ if(!RULE_CHOICE && document.getElementById('ruleBox')) document.getElementById('
 document.querySelectorAll('#ruleSeg button').forEach(b=>b.onclick=()=>{ homeRule=b.dataset.r; store.set('mag_rule',homeRule); setLang(LANG); });
 $('#langSel').onchange=e=>setLang(e.target.value);
 
-let hist=[], myLastVer=-1;
+let hist=[], myLastVer=-1, turnHist=[];   // turnHist : état au début de chacun de mes coups (partie locale), pour « Annuler le coup »
 let S=null, mode=null, mySeats=[], tab=null, filter=null, aiTimer=null, busy=false;
 let db=null, myUid=null, table=null, tableUnsub=null, tableCode=null, onlineFailed=false;
 
@@ -121,8 +121,8 @@ $('#startLocal').onclick=()=>{
   startLocal();
 };
 $('#resumeLocal').onclick=()=>{ try{ S=JSON.parse(store.get('mag_local')); if(S.v!==2) throw 0; startLocal(); }catch(e){ store.del('mag_local'); checkResume(); } };
-function startLocal(){ hist=[]; mode='local'; mySeats=S.players.map((p,k)=>p.ai?-1:k).filter(k=>k>=0); tab=null; showGame(); afterChange(); }
-function goHome(){ if(tourOn) endTour(); $('#coach').classList.add('hidden'); hist=[]; if(tableUnsub){ tableUnsub(); tableUnsub=null; } clearTimeout(aiTimer); S=null; mode=null; $('#game').classList.add('hidden'); $('#decide').classList.add('hidden'); $('#lobby').classList.remove('hidden'); checkResume(); if(table) renderTable(); setView('play'); }
+function startLocal(){ hist=[]; turnHist=[]; mode='local'; mySeats=S.players.map((p,k)=>p.ai?-1:k).filter(k=>k>=0); tab=null; showGame(); afterChange(); }
+function goHome(){ if(tourOn) endTour(); $('#coach').classList.add('hidden'); hist=[]; turnHist=[]; if(tableUnsub){ tableUnsub(); tableUnsub=null; } clearTimeout(aiTimer); S=null; mode=null; $('#game').classList.add('hidden'); $('#decide').classList.add('hidden'); $('#lobby').classList.remove('hidden'); checkResume(); if(table) renderTable(); setView('play'); }
 $('#quit').onclick=()=>{ if(!S||S.over){ goHome(); return; } zoomShow(el('div',{class:'zt'},el('h3',{},t('ui_quitQ')),el('p',{},t(mode==='local'?'ui_quitLocal':'ui_quitOnline')),el('div',{class:'row-f',style:'justify-content:flex-end'},el('button',{onclick:zoomHide},t('ui_cancel')),el('button',{class:'primary',onclick:()=>{ zoomHide(); goHome(); }},t('ui_quitYes'))))); };
 function checkResume(){ let ok=false; try{ const r=JSON.parse(store.get('mag_local')); ok=r&&r.v===2&&!r.over; }catch(e){} $('#resumeLocal').classList.toggle('hidden',!ok); }
 function showGame(){ $('#lobby').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#decide').classList.remove('hidden'); window.scrollTo(0,0); }
@@ -132,7 +132,7 @@ function alertBox(msg){ zoomShow(el('div',{class:'zt'},el('p',{},msg),el('button
 function isMine(p){ return mySeats.includes(p); }
 function act(k){
   if(busy) return; filter=null;
-  if(S&&S.pending&&isMine(S.pending.p)){ hist.push(JSON.stringify(S)); if(hist.length>40) hist.shift(); }
+  if(S&&S.pending&&isMine(S.pending.p)){ snapTurn(); hist.push(JSON.stringify(S)); if(hist.length>40) hist.shift(); }
   if(mode==='local'){ try{ E.choose(S,k); }catch(e){ console.error(e); alertBox(t('ui_engineErr',e.message)); } afterChange(); return; }
   if(mode==='online') onlineAct(k);
 }
@@ -170,6 +170,20 @@ async function undo(){
   prev.ver=(S.ver||0)+1; S=prev; myLastVer=-1; render();
   try{ await db.doc('tables/'+table.code).update({state:JSON.stringify(prev),rev:prev.ver}); }catch(e){ alertBox(t('ui_writeErr',e.code||e.message)); }
 }
+// ---- Annuler le dernier coup (partie locale) : revient au début de mon dernier coup, en effaçant aussi les coups de l'IA joués depuis
+const turnKey=s=>(s.phase==='setup'?'setup':'main')+':'+s.turnNo+':'+(s.pending?s.pending.p:'');
+function snapTurn(){
+  if(mode!=='local'||!S||!S.pending) return;
+  const k=turnKey(S); if(turnHist.length&&turnHist[turnHist.length-1].k===k) return;
+  turnHist.push({k,s:JSON.stringify(S)}); if(turnHist.length>30) turnHist.shift();
+}
+function canUndoTurn(){ return mode==='local'&&!!S&&!S.over&&turnHist.length>0; }
+function undoTurn(){
+  if(!canUndoTurn()) return;
+  clearTimeout(aiTimer); zoomHide();
+  S=JSON.parse(turnHist.pop().s); hist=[]; filter=null; afterChange();
+}
+$('#undoTurn').onclick=undoTurn;
 function boardHelp(pl){
   const red=(pl.rector&&pl.rector.tile==='4a')?2:0, C=n=>el('span',{class:'coin',style:'transform:scale(.8)'},n), I=n=>el('span',{class:'seal',style:'transform:scale(.8)'},n);
   const row=(a,b,cost)=>el('span',{class:'bh'},icon(a,20,''),'→',icon(b,20,''),' ',...cost);
@@ -186,7 +200,7 @@ document.addEventListener('click',function bkOutside(){ document.querySelectorAl
 async function bookAct(type,hk){
   if(busy||!S) return;
   const p=S.pending&&S.pending.p; if(!isMine(p)) return;
-  hist.push(JSON.stringify(S)); if(hist.length>40) hist.shift();
+  snapTurn(); hist.push(JSON.stringify(S)); if(hist.length>40) hist.shift();
   if(mode==='local'){ try{ E.bookAction(S,p,type,hk); }catch(e){ alertBox(t('ui_engineErr',e.message)); } afterChange(); return; }
   busy=true; const next=E.clone(S);
   try{ E.bookAction(next,p,type,hk); }catch(e){ busy=false; alertBox(t('ui_engineErr',e.message)); return; }
@@ -245,6 +259,7 @@ function render(){
   const sel=selectableIds();
   const sc=$('#score'); sc.innerHTML='';
   S.players.forEach((pl,k)=>sc.appendChild(el('div',{class:'chip'+(S.pending&&S.pending.p===k?' active':'')},el('span',{class:'dot',style:'background:'+pl.color}),pl.name,el('span',{class:'vp'},E.vp(S,k)+' '+t('ui_vp')))));
+  $('#undoTurn').classList.toggle('hidden',!canUndoTurn());
   $('#tinfo').textContent=(S.endTriggered?t('ui_last')+' · ':'')+t('ui_round',Math.max(1,Math.ceil(S.turnNo/S.players.length)))+(mode==='online'&&tableCode?' · '+t('ui_table',tableCode):'');
   // rangée
   const row=$('#row'); row.innerHTML='';
@@ -1025,7 +1040,7 @@ function renderStats(){
 let simCfg={rule:RULE_CHOICE?homeRule:'six',games:50,players:2,depth:2,countries:[],gens:10,perGen:24,tPlayers:2,rush:true};
 let job=null; // {kind, total, done, results:[], log:[], worker}
 function makeWorker(){
-  try{ return new Worker('sim-worker.js?v=2612081130'); }catch(e){ return null; }
+  try{ return new Worker('sim-worker.js?v=2612151150'); }catch(e){ return null; }
 }
 function runJob(kind,manual){
   if(job&&job.running) return;
@@ -1167,7 +1182,7 @@ function simLive(){
 
 // init
 applyStatic(); renderSeats(); countryBoxes('#cboxL'); checkResume(); setView('play'); setTimeout(()=>{ if(!db) loadWeights(); },11000);
-window.__mag={get S(){return S}, act, E, setLang};
+window.__mag={get S(){return S}, act, E, setLang, get turnHist(){return turnHist}, undoTurn};
 })();
 
 // garde le bas de la page visible au-dessus du bandeau de décision (hauteur variable)

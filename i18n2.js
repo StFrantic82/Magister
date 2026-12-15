@@ -276,3 +276,7 @@ L.fr.o_move='{1} (case {2} → {3})'; L.en.o_move='{1} (space {2} → {3})'; L.i
 (function(){ const L=window.MAG_I18N;
 L.fr.ui_pnpPdf='Print and Play'; L.en.ui_pnpPdf='Print and Play'; L.it.ui_pnpPdf='Print and Play'; L.es.ui_pnpPdf='Print and Play';
 })();
+// 15/12/2026 : bouton « Annuler le coup » (partie locale) : revient au début de ton dernier coup, coups de l'IA compris
+(function(){ const L=window.MAG_I18N;
+L.fr.ui_undoTurn='Annuler le coup'; L.en.ui_undoTurn='Undo move'; L.it.ui_undoTurn='Annulla la mossa'; L.es.ui_undoTurn='Deshacer jugada';
+})();
