@@ -298,11 +298,18 @@ function step(s,t){
   case 'activate': {
     const list=pl.profs.filter(co=>CARD[co.id].trig.includes(t.type)).map(co=>co.id);
     log(s,M('log_activate',pn(s,p),TY(t.type),list.map(cn).join(', ')));
-    for(let k=list.length-1;k>=0;k--) pushSeq(s,p,CARD[list[k]].A);
+    // Professeurs activés un par un, de gauche à droite, en relisant la rangée à chaque fois : un Étudiant promu Professeur
+    // pendant l'Activation (placé à droite de la rangée) est activé à son tour si son ruban correspond au type activé.
+    s.stack.push({k:'actNext',p,type:t.type,done:[],first:list});
     if(hasRect(pl,'5a')) pushSeq(s,p,CARD[pl.rector.card.id].A);   // Recteur 5a (Chaire d'honneur) : le Recteur s'active à chaque Activation, quel que soit le type
     pushSeq(s,p,D.BOARD[t.type]);
     if(hasRect(pl,'5b')) pushSeq(s,p,D.BOARD[t.type]);   // Recteur 5b (Fondateur) : la capacité du plateau s'active 2 fois
     return; }
+  case 'actNext': {
+    const co=pl.profs.find(c=>CARD[c.id].trig.includes(t.type)&&!t.done.includes(c.id)); if(!co) return;
+    if(!t.first.includes(co.id)) log(s,M('log_activate',pn(s,p),TY(t.type),cn(co.id)));
+    s.stack.push({k:'actNext',p,type:t.type,done:t.done.concat([co.id]),first:t.first});
+    pushSeq(s,p,CARD[co.id].A); return; }
   case 'refill': refill(s); return;
   case 'discardFor':
     if(!pl.hand.length) return;

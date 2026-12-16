@@ -20,8 +20,15 @@ DECK_LV = {8, 9, 10, 30, 31, 43}  # paquets de Personnages : niveaux 1/2/3 renom
 def t(i):
     v = upd.apply(i, LANG, t0(i))
     v = re.sub(r'(top right|haut à droite|in alto a destra|arriba a la derecha|superior derecha)', lambda m: {'top right':'top left','haut à droite':'haut à gauche','in alto a destra':'in alto a sinistra','arriba a la derecha':'arriba a la izquierda','superior derecha':'superior izquierda'}[m.group(1).lower()], v, flags=re.I) if i == 44 else v
+    if i == 91: v = v.rstrip() + ' ' + ACT_NEW[LANG]
     if i in DECK_LV: v = re.sub(r'(?i)\b(level|niveau|livello|nivel) ([123])\b', lambda m: m.group(1) + ' ' + str(int(m.group(2)) - 1), v)
     return v
+ACT_NEW = {
+ 'en': "If a Student is promoted to Professor during your Activation, it is placed at the right of your Professors and its ability also activates if its ribbon matches the activated type.",
+ 'fr': "Si un Étudiant est promu Professeur pendant votre Activation, il est placé à droite de vos Professeurs et sa capacité s’active aussi si son ruban correspond au type activé.",
+ 'it': "Se uno Studente viene promosso Professore durante la tua Attivazione, è posto a destra dei tuoi Professori e anche la sua abilità si attiva se il suo nastrino corrisponde al tipo attivato.",
+ 'es': "Si un Estudiante asciende a Profesor durante tu Activación, se coloca a la derecha de tus Profesores y su habilidad también se activa si su cinta coincide con el tipo activado.",
+}
 def nw(k): return upd.new(k, LANG)
 
 def tt(*idx):
