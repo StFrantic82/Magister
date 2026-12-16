@@ -19,6 +19,7 @@ def t0(i):
 DECK_LV = {8, 9, 10, 30, 31, 43}  # paquets de Personnages : niveaux 1/2/3 renommés 0/1/2
 def t(i):
     v = upd.apply(i, LANG, t0(i))
+    v = re.sub(r'(top right|haut à droite|in alto a destra|arriba a la derecha|superior derecha)', lambda m: {'top right':'top left','haut à droite':'haut à gauche','in alto a destra':'in alto a sinistra','arriba a la derecha':'arriba a la izquierda','superior derecha':'superior izquierda'}[m.group(1).lower()], v, flags=re.I) if i == 44 else v
     if i in DECK_LV: v = re.sub(r'(?i)\b(level|niveau|livello|nivel) ([123])\b', lambda m: m.group(1) + ' ' + str(int(m.group(2)) - 1), v)
     return v
 def nw(k): return upd.new(k, LANG)
